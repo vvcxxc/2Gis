@@ -1,0 +1,21 @@
+node_modules/
+*.log
+.env
+data/history/
+data/settings.json
+_*.txt
+_*.mjs
+_validate.mjs
+_test_server.mjs
+
+# 运行态 / 本地产物
+*.pid
+*.err
+*.out
+_crawl.*
+_srv.*
+server.err
+crawler/node_modules/
+crawler/_cache.json
+crawler/2gis-places.xlsx
+data/2gis-storage-state.json

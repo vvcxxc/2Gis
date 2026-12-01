@@ -1,0 +1,14 @@
+{
+  "name": "2gis-contact-crawler",
+  "version": "1.0.0",
+  "description": "按名称+经纬度在 2GIS 网页端搜索并补齐门店联系方式（电话/WhatsApp/网站/邮箱）",
+  "main": "crawl.js",
+  "scripts": {
+    "start": "node crawl.js",
+    "http": "node crawl-http.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "playwright": "^1.49.0"
+  }
+}
