@@ -15,6 +15,7 @@
 > `https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Ташкент`
 >
 > 📖 **换新 Key 之后怎么接着干**：见 [RUNBOOK.md](RUNBOOK.md)（含断点续跑、补全、清洗、导出的完整命令）
+> 🗂 **跨会话交接**：见 [HANDOVER.md](HANDOVER.md)（分支 / 数据现状 / 环境坑点 / 明天待办）
 
 ## 目录结构
 
