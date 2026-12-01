@@ -12,6 +12,7 @@
 - 工具：Node 脚本，采集 2GIS 门店（经销商 / 品牌售后 / 维修厂 / 驾校），页面展示 + 导出 CSV/Excel，数据存 `data/places.json`
 - **当前卡点**：Demo Key 被 2GIS 封（`apiKeyIsBlocked`，月 1000 次额度用尽）→ 用户在**申请新 Key**
 - 新 Key 到了之后：`npm run key:check` → `npm run crawl` → 补电话 → `clean:junk` → `export` → push（详见第 3 节）
+- **明天开新对话时，第一句直接说**：「先读 `D:\zhongjian\2GIS\HANDOVER.md`，然后按第 3 节继续」即可，不需要再口头解释背景。
 
 ---
 
@@ -20,11 +21,11 @@
 | 本地目录 | 当前分支 | 说明 |
 | --- | --- | --- |
 | `D:\zhongjian\2GIS` | `kazakhstan` | 主工作树；哈萨克斯坦 · 阿斯塔纳 |
-| `D:\zhongjian\2GIS-uz` | `uzbekistan` | 独立 worktree（`git worktree`）；乌兹别克斯坦 · 塔什干；`node_modules` 是指向主目录的 junction |
-| （无目录） | `kyrgyzstan` | 只有分支，指向最初的比什凯克版本；需要时 `git worktree add ..\2GIS-kg kyrgyzstan` |
+| `D:\zhongjian\2GIS-uz` | `uzbekistan` | 独立 worktree；乌兹别克斯坦 · 塔什干；`node_modules` 是指向主目录的 junction |
+| `D:\zhongjian\2GIS-kg` | `kyrgyzstan` | 独立 worktree；吉尔吉斯斯坦 · 比什凯克（老骨架，只作存档；没有 node_modules，需要时再建 junction） |
 
 - `kazakhstan` / `uzbekistan` 是**新骨架**；`kyrgyzstan` 是**老骨架**（无 `lib/city.mjs`、无导出 CLI、无 RUNBOOK）。
-- 远端提交（截至交接）：`kyrgyzstan` → `3837a2e`；`kazakhstan` → `e524ffb`（代码 `43099ec` + 数据 `077c9b6` + 文档 `e524ffb`）；`uzbekistan` → `645be64`
+- 关键提交（稳定）：`kazakhstan` 代码 `43099ec`、数据 `077c9b6`；`kyrgyzstan` 基线 `3837a2e`。各分支最新提交用 `git log --oneline -5` 看。
 - `.env`（含 API Key）**不入库**，各工作树各一份；`data/settings.json`、`data/history/` 同样不入库。
 
 ---
