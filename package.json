@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "2GIS 比什凯克经销商/售后/维修厂查询：Catalog Places API 采集 + 门店页电话/WhatsApp 补全 + 页面展示（本地 JSON 存储，无数据库）",
+  "description": "2GIS 阿斯塔纳（哈萨克斯坦）经销商/售后/维修厂/驾校查询：Catalog Places API 采集 + 门店页电话/WhatsApp 补全 + 页面展示 + CSV/Excel 导出（本地 JSON 存储，无数据库）",
   "scripts": {
     "start": "node server.mjs",
     "crawl": "node crawlers/2gis.mjs",
     "crawl:yandex": "node crawlers/yandex.mjs",
     "crawl:doska": "node crawlers/doska.mjs",
-    "auth": "node scripts/manual-auth.mjs"
+    "auth": "node scripts/manual-auth.mjs",
+    "export": "node tools/export.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.64.1"

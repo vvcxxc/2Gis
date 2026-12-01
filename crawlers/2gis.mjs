@@ -3,14 +3,19 @@
  * 接口：https://catalog.api.2gis.com/3.0/items
  * 结果写入 data/places.json（本地文件）
  *
+ * 目标城市/国家由 lib/city.mjs 决定（本分支：哈萨克斯坦 · 阿斯塔纳）。
+ *
  * 该 Key 实测限制：
- *  - region_id = 112 是「Кыргызстан 全国」，城市/区县从 items.adm_div 里取
+ *  - region_id 按国家/城市走（阿斯塔纳 = 68）
  *  - page 只能 1~5、page_size 最大 10 → 单次查询最多 50 条
- *  - 超过 50 条时用「点位 + 半径」按城市/象限切片补全（去重合并）
+ *  - 超过 50 条时用「点位 + 半径」按坐标切片补全（去重合并）
  *  - 该 Key 不返回电话（contact_groups 被静默忽略，2.0 接口 403），字段已预留
  */
 import { readSettings, clearQueryPlaces, appendQueryPlaces, readPlaces, writePlaces } from '../lib/store.mjs'
-import { collectContactsFromGroups, extractContacts } from '../lib/contacts.mjs'
+import { collectContactsFromGroups, extractContacts, setPhoneFormat } from '../lib/contacts.mjs'
+import { CITY } from '../lib/city.mjs'
+
+setPhoneFormat(CITY.dial, CITY.nsn, CITY.trunk)
 
 const BASE = 'https://catalog.api.2gis.com/3.0/items'
 const FIELDS = [
@@ -37,8 +42,15 @@ const REQUEST_BUDGET = Number(process.env.CRAWL_MAX_REQUESTS) || 600
 const ENRICH_BUDGET = Number(process.env.CRAWL_ENRICH_REQUESTS) || 400
 const ENRICH_DELAY_MS = Number(process.env.CRAWL_ENRICH_DELAY_MS) || 300
 
-// 范围已缩小到比什凯克：只在该城市中心切片补全（避免单查询 50 条上限截断）
-const BISHKEK = { name: 'Бишкек', lon: 74.5698, lat: 42.8746, radius: 22000 }
+// 采集范围：目标城市中心 + 半径（避免单查询 50 条上限截断）
+const TARGET = { name: CITY.city_ru, lon: CITY.lon, lat: CITY.lat, radius: CITY.radius }
+
+// 是否为目标城市（city_alias 有时缺失，退回城市名判断）
+function isTargetCity(p) {
+  if (!p) return false
+  if (p.city_alias) return p.city_alias === CITY.alias
+  return p.city === CITY.city_ru
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -145,7 +157,7 @@ function normalize(it, query) {
   const lat = it.point && it.point.lat != null ? Number(it.point.lat) : null
   const lon = it.point && it.point.lon != null ? Number(it.point.lon) : null
   const orgId = org.id || it.id || null
-  const alias = adm.city_alias || 'bishkek'
+  const alias = adm.city_alias || CITY.alias
 
   const rating = pickNum(reviews.general_rating, reviews.org_rating)
   const reviewCount = pickInt(reviews.general_review_count, reviews.org_review_count)
@@ -159,6 +171,8 @@ function normalize(it, query) {
   return {
     id: it.id || ('x-' + name + '|' + (it.address_name || '')),
     name,
+    country: adm.country || CITY.country_ru,
+    country_cn: CITY.country_cn,
     city,
     city_alias: adm.city_alias || '',
     district: adm.district || '',
@@ -185,7 +199,7 @@ function normalize(it, query) {
     rating,
     review_count: reviewCount,
     org_id: orgId,
-    gis_url: firmId ? `https://2gis.kg/${alias}/firm/${firmId}` : '',
+    gis_url: firmId ? `https://${CITY.host}/${alias}/firm/${firmId}` : '',
     crawl_at: new Date().toISOString(),
   }
 }
@@ -193,10 +207,12 @@ function normalize(it, query) {
 // ── 采集 ──
 
 // 拉一个切片（最多 MAX_PAGE 页），命中结果按 id 去重后交给 emit
+// 返回 { total: 该切片命中总数, fetched: 本切片新增（去重后）的条数 }
 async function crawlSlice(ctx, filter, label) {
   const { q, settings, key, seen, emit, report } = ctx
   const pageSize = Math.min(PAGE_SIZE_MAX, Math.max(1, Number(settings.page_size) || PAGE_SIZE_MAX))
   let total = 0
+  let fetched = 0
 
   for (let page = 1; page <= MAX_PAGE; page++) {
     let r
@@ -204,7 +220,7 @@ async function crawlSlice(ctx, filter, label) {
       r = await api(key, {
         q: q.q,
         region_id: settings.region_id,
-        locale: settings.locale || 'ru_KG',
+        locale: settings.locale || CITY.locale,
         type: 'branch',
         fields: FIELDS,
         page,
@@ -227,20 +243,20 @@ async function crawlSlice(ctx, filter, label) {
     for (const it of r.items) {
       const p = normalize(it, q)
       if (!p.id || seen.has(p.id)) continue
-      // 范围缩小到比什凯克
-      if (p.city_alias !== 'bishkek' && p.city !== 'Бишкек') continue
+      // 只保留目标城市
+      if (!isTargetCity(p)) continue
       seen.add(p.id)
       fresh.push(p)
       console.log(`✓ ${p.name} · ${p.city}${p.district ? '/' + p.district : ''} · ${p.categories.join('/') || '—'} · ★${p.rating == null ? '—' : p.rating}`)
     }
-    if (fresh.length) emit(fresh)
+    if (fresh.length) { fetched += fresh.length; emit(fresh) }
     else report()
 
     if (r.items.length < pageSize) break
     if (page * pageSize >= total) break
     await sleep(200)
   }
-  return total
+  return { total, fetched }
 }
 
 // 切成 4 个象限（用于城市内仍超过 50 条的情况）
@@ -262,17 +278,61 @@ function splitCell(c) {
   return out
 }
 
-function pruneToBishkek() {
+// 递归切片：某块命中数 > 单查询上限（page_size × 5）就四分继续抓，直到拿全或到深度上限
+const MAX_DEPTH = Number(process.env.CRAWL_MAX_DEPTH || 3)
+
+async function crawlArea(ctx, cell, label, depth = 0) {
+  if (requests >= REQUEST_BUDGET) return { total: 0, fetched: 0 }
+  const cap = Math.min(PAGE_SIZE_MAX, Math.max(1, Number(ctx.settings.page_size) || PAGE_SIZE_MAX)) * MAX_PAGE
+  const r = await crawlSlice(ctx, { point: `${cell.lon},${cell.lat}`, radius: cell.radius }, `${label} @${cell.name}`)
+  if (r.total <= cap) return r
+  if (depth >= MAX_DEPTH) {
+    console.log(`### CAP_SLICE ${label} ${cell.name} ${r.fetched}/${r.total}`)
+    return r
+  }
+  const acc = { total: r.total, fetched: r.fetched }
+  for (const sub of splitCell(cell)) {
+    if (requests >= REQUEST_BUDGET) break
+    const s = await crawlArea(ctx, sub, label, depth + 1)
+    acc.fetched += s.fetched
+  }
+  return acc
+}
+
+function pruneToTarget() {
   const all = readPlaces()
-  const keep = all.filter((p) => p.city === 'Бишкек' || p.city_alias === 'bishkek')
+  const keep = all.filter(isTargetCity)
   if (keep.length !== all.length) writePlaces(keep)
   return keep.length
+}
+
+/** 把一次抓到的联系方式写回同一门店的所有行（同一门店会在多个查询词下重复出现） */
+function applyContacts(rows, c) {
+  for (const p of rows) {
+    if (c.phones && c.phones.length) { p.phones = c.phones.slice(); p.phone = c.phones[0] }
+    if (c.whatsapps && c.whatsapps.length) { p.whatsapps = c.whatsapps.slice(); p.whatsapp = c.whatsapps[0] }
+    if (c.websites && c.websites.length) { p.websites = c.websites.slice(); p.website = c.websites[0] }
+    if (c.emails && c.emails.length) { p.emails = c.emails.slice(); p.email = c.emails[0] }
+    if (c.social && c.social.length) p.social = c.social.slice()
+  }
+}
+
+/** 待补全的门店按 id 归并：id → [同店的多行]，抓一次补全部 */
+function groupPendingById(places) {
+  const groups = new Map()
+  for (const p of places) {
+    if ((p.phones && p.phones.length) || (p.whatsapps && p.whatsapps.length)) continue
+    const rows = groups.get(p.id) || []
+    rows.push(p)
+    groups.set(p.id, rows)
+  }
+  return groups
 }
 
 async function fetchFirmPage(branchId, alias) {
   if (enrichRequests >= ENRICH_BUDGET) throw new Error('ENRICH_BUDGET')
   enrichRequests++
-  const url = `https://2gis.kg/${alias || 'bishkek'}/firm/${branchId}`
+  const url = `https://${CITY.host}/${alias || CITY.alias}/firm/${branchId}`
   const res = await fetch(url, {
     headers: {
       'User-Agent': BROWSER_UA,
@@ -285,7 +345,7 @@ async function fetchFirmPage(branchId, alias) {
     if (status === 403 || status === 429) {
       const body = await res.text().catch(() => '')
       if (/servicepipe|js-challenge|captcha|robot|challenge/i.test(body)) {
-        throw new Error('HTTP ' + status + ' (2gis.kg 启用了 JS 人机验证，纯 fetch 无法通过)')
+        throw new Error('HTTP ' + status + ` (${CITY.host} 启用了 JS 人机验证，纯 fetch 无法通过，请用 CRAWL_ENRICH_BROWSER=1)`)
       }
     }
     throw new Error('HTTP ' + status + (status === 404 ? ' (门店已下架或 id 有误)' : ''))
@@ -294,17 +354,17 @@ async function fetchFirmPage(branchId, alias) {
 }
 
 async function enrichContacts() {
-  const places = readPlaces().filter((p) => p.city === 'Бишкек' || p.city_alias === 'bishkek')
-  const todo = places.filter((p) => !(p.phones && p.phones.length) && !(p.whatsapps && p.whatsapps.length))
-  if (!todo.length) {
+  const places = readPlaces().filter(isTargetCity)
+  const groups = groupPendingById(places)
+  if (!groups.size) {
     console.log('### ENRICH_NONE')
     return
   }
-  console.log(`### ENRICH ${todo.length}`)
+  console.log(`### ENRICH ${groups.size}`)
   let done = 0
   let fail = 0
   let consecFails = 0
-  for (const p of todo) {
+  for (const [id, rows] of groups) {
     if (enrichRequests >= ENRICH_BUDGET) {
       console.log(`  ⏹ 补全请求数已达 ${ENRICH_BUDGET}，停止补全`)
       break
@@ -313,17 +373,14 @@ async function enrichContacts() {
       console.log('  ⏹ 连续 5 次失败，停止补全。若为 JS 人机验证，请换有 contact_groups 权限的 2GIS Key（免费 Demo Key 无联系方式）')
       break
     }
+    const p = rows[0]
     await sleep(ENRICH_DELAY_MS)
     try {
-      const html = await fetchFirmPage(p.id, p.city_alias || 'bishkek')
+      const html = await fetchFirmPage(id, p.city_alias || CITY.alias)
       const c = extractContacts(html)
       const gotPhone = c.phones.length > 0
       const gotWa = c.whatsapps.length > 0
-      if (c.phones.length) { p.phones = c.phones; p.phone = c.phones[0] }
-      if (c.whatsapps.length) { p.whatsapps = c.whatsapps; p.whatsapp = c.whatsapps[0] }
-      if (c.websites.length) { p.websites = c.websites; p.website = c.websites[0] }
-      if (c.emails.length) { p.emails = c.emails; p.email = c.emails[0] }
-      if (c.social.length) p.social = c.social
+      applyContacts(rows, c)
       if (gotPhone || gotWa) { done++; consecFails = 0 }
       else { fail++; consecFails++ }
       console.log(`✓ ${p.name} · 电话:${c.phones.join('|') || '—'} · WhatsApp:${c.whatsapps.join('|') || '—'}`)
@@ -337,7 +394,7 @@ async function enrichContacts() {
   writePlaces(places)
   console.log(`### ENRICH_DONE ${done} ${fail}`)
   if (!done && fail) {
-    console.log('### ENRICH_HINT 联系方式补全失败：2gis.kg 门店页有 JS 人机验证，纯 fetch 拿不到；请升级为有 contact_groups 权限的 2GIS Key 后重跑（会自动从 API 填充电话/WhatsApp）')
+    console.log(`### ENRICH_HINT 联系方式补全失败：${CITY.host} 门店页有 JS 人机验证，纯 fetch 拿不到；加 CRAWL_ENRICH_BROWSER=1 用有头浏览器补，或升级为有 contact_groups 权限的 2GIS Key`)
   }
 }
 
@@ -349,17 +406,44 @@ async function enrichContactsBrowserMode() {
     console.log('### ENRICH_HINT 浏览器补全需要 playwright-core：npm install playwright-core')
     return
   }
-  const places = readPlaces().filter((p) => p.city === 'Бишкек' || p.city_alias === 'bishkek')
-  const { done, fail } = await mod.enrichContactsBrowser(places, {
+  const places = readPlaces().filter(isTargetCity)
+  const groups = groupPendingById(places)
+  if (!groups.size) {
+    console.log('### ENRICH_NONE')
+    return
+  }
+  // 同一门店只开一次页面，抓到后回填到所有相关行
+  const reps = [...groups.values()].map((rows) => rows[0])
+  const { done, fail } = await mod.enrichContactsBrowser(reps, {
     log: (m) => console.log(m),
     save: () => writePlaces(places),
   })
+  for (const rows of groups.values()) {
+    const rep = rows[0]
+    if (!(rep.phones && rep.phones.length) && !(rep.whatsapps && rep.whatsapps.length)) continue
+    applyContacts(rows, {
+      phones: rep.phones || [],
+      whatsapps: rep.whatsapps || [],
+      websites: rep.websites || [],
+      emails: rep.emails || [],
+      social: rep.social || [],
+    })
+  }
   writePlaces(places)
   console.log(`### ENRICH_DONE ${done} ${fail}`)
 }
 
 async function main() {
   const s = readSettings()
+
+  // 只补全联系方式（不重新采集）：CRAWL_ENRICH_ONLY=1
+  if (process.env.CRAWL_ENRICH_ONLY === '1') {
+    if (process.env.CRAWL_ENRICH_BROWSER === '1') await enrichContactsBrowserMode()
+    else await enrichContacts()
+    console.log('### DONE 0')
+    return
+  }
+
   const key = String(s.api_key || '').trim()
   if (!key) {
     console.log('### NOKEY')
@@ -371,11 +455,12 @@ async function main() {
     return
   }
 
-  // 范围缩小到比什凯克：清掉历史里其它城市的数据
-  const kept = pruneToBishkek()
-  console.log(`### BISHKEK_ONLY ${kept}`)
+  // 只保留目标城市的数据（切国家分支时清掉别的城市）
+  const kept = pruneToTarget()
+  console.log(`### TARGET_ONLY ${CITY.alias} ${kept}`)
 
   console.log(`### QUERIES ${queries.length}`)
+  console.log(`### TARGET ${CITY.country_cn} · ${CITY.city_cn} (region_id=${s.region_id}, ${CITY.host}/${CITY.alias})`)
   let grandTotal = 0
 
   for (const q of queries) {
@@ -395,21 +480,11 @@ async function main() {
     const ctx = { q: { ...q, q: qq }, settings: { ...s, page_size: Math.min(PAGE_SIZE_MAX, s.page_size) }, key, seen, emit, report }
 
     try {
-      // 比什凯克中心先拉一轮（total 也来自这里）
-      const cityTotal = await crawlSlice(ctx, { point: `${BISHKEK.lon},${BISHKEK.lat}`, radius: BISHKEK.radius }, `${label} @${BISHKEK.name}`)
-      expected = cityTotal
+      // 目标城市中心先拉一轮；超出单查询上限时自动四分递归补全
+      const res = await crawlArea(ctx, TARGET, label)
+      expected = res.total
       report()
-
-      // 城市内仍超过 50 条：切成 4 象限补全
-      if (cityTotal > PAGE_CAP && got < cityTotal) {
-        for (const cell of splitCell(BISHKEK)) {
-          if (got >= cityTotal) break
-          if (requests >= REQUEST_BUDGET) break
-          await crawlSlice(ctx, { point: `${cell.lon},${cell.lat}`, radius: cell.radius }, `${label} @${cell.name}`)
-        }
-      }
-
-      if (got < cityTotal) console.log(`### CAP ${q.id} ${got} ${cityTotal}`)
+      if (got < expected) console.log(`### CAP ${q.id} ${got} ${expected}`)
       console.log(`### QUERY_DONE ${q.id} ${got}`)
       grandTotal += got
     } catch (e) {
@@ -425,8 +500,10 @@ async function main() {
   }
 
   // 联系方式补全：免费 Key 无联系方式权限时兜底
-  //   默认用 fetch 抓门店页；被 JS 人机验证拦住时，可加 CRAWL_ENRICH_BROWSER=1 走 Playwright
-  if (s.enrich !== false) {
+  //   默认用 fetch 抓门店页（2GIS 目前已全面挑战，实际必须开 CRAWL_ENRICH_BROWSER=1 走有头浏览器）
+  //   CRAWL_ENRICH=0 可整段跳过（只采数据）
+  const doEnrich = process.env.CRAWL_ENRICH === '0' ? false : s.enrich !== false
+  if (doEnrich) {
     if (process.env.CRAWL_ENRICH_BROWSER === '1') {
       await enrichContactsBrowserMode()
     } else {

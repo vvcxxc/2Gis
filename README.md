@@ -1,123 +1,133 @@
-# 2GIS 比什凯克经销商 / 售后 / 维修厂查询
+# 2GIS 阿斯塔纳（哈萨克斯坦）经销商 / 售后 / 维修厂 / 驾校查询
 
-参照 `price-monitor` 做的本地工具：用 2GIS **Catalog Places API（3.0）** 采集比什凯克的
-经销商（автосалон / официальный дилер）、售后（официальный сервис）、维修厂（автосервис / СТО），
-在网页上展示名称、地址、电话、WhatsApp、网站、评分、坐标；广汽 / 广本 / 广物 自动高亮。可一键「爬取」和导出 CSV。
+用 2GIS **Catalog Places API（3.0）** 采集哈萨克斯坦首都 **阿斯塔纳（Астана）** 的经销商（автосалон / официальный дилер）、
+售后（официальный сервис）、维修厂（автосервис / СТО）、驾校（автошкола），在网页上展示名称、地址、电话、WhatsApp、网站、评分、坐标；
+广汽 / 广本 / 广物 自动高亮，可一键「爬取」并导出 CSV / Excel。数据存本地 JSON（`data/places.json`），无数据库。
 
-数据存本地 JSON 文件（`data/places.json`），无数据库。
+> **多国分支**：本仓库按国家分分支，代码结构一致，差异只在 `lib/city.mjs`（目标国家/首都配置）与 `data/`。
+> | 分支 | 国家 | 首都 | region_id | 站点 | 电话区号 |
+> | --- | --- | --- | --- | --- | --- |
+> | `kyrgyzstan` | 吉尔吉斯斯坦 | 比什凯克 | 112 | 2gis.kg / bishkek | +996 |
+> | `kazakhstan`（当前） | 哈萨克斯坦 | 阿斯塔纳 | 68 | 2gis.kz / astana | +7 |
+> | `uzbekistan` | 乌兹别克斯坦 | 塔什干 | 208 | 2gis.uz / tashkent | +998 |
+>
+> `region_id` 可用 Catalog API 现查：
+> `https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Астана`
 
 ## 目录结构
 
 ```
 2GIS/
+├── lib/city.mjs            # ★ 目标国家/首都配置（切国家只改这里）
 ├── crawlers/2gis.mjs       # 2GIS API 采集 + 门店页电话/WhatsApp 补全
 ├── lib/store.mjs           # 本地 JSON 读写 / 快照 / 设置
-├── lib/contacts.mjs        # 联系方式解析（contact_groups / 门店页 HTML）
+├── lib/contacts.mjs        # 联系方式解析（contact_groups / 门店页 HTML）+ 号码按国家归一化
+├── lib/browser-enrich.mjs  # Playwright 有头浏览器补全（绕 2GIS 反爬）
+├── lib/export.mjs          # CSV / XLSX 生成（页面与 CLI 共用）
 ├── data/
 │   ├── places.json         # 采集结果
-│   ├── settings.json       # 采集设置（Key / 城市 / 搜索词）
+│   ├── settings.json       # 采集设置（Key / region / 搜索词），不入库
 │   └── history/            # 拉取前自动快照，可回滚
+├── export/                 # `npm run export` 产出的 csv / xlsx
 ├── server.mjs              # 轻量服务：页面 + 数据/爬取 API
 ├── report.html             # 页面（Vue 3 + Element Plus，本地离线加载）
-├── vendor/                 # element-plus 本地库
-├── vue3.5.43.global.js     # Vue 3 全局构建
-├── .env                    # 可选：本地放 API Key
+├── tools/export.mjs        # CLI 导出
+├── crawler/                # 早期 Excel 版脚本（吉尔吉斯专用，已归档）
 └── package.json
 ```
 
 ## 使用
 
 ```bash
-# 1. 启动服务（无需 npm install，零依赖，Node 18+ 自带 fetch）
+# 1. 启动服务（零依赖，Node 18+ 自带 fetch）
 npm start
 # 浏览器打开 http://localhost:3020
 
-# 2. 或直接命令行采集（写 data/places.json）
+# 2. 命令行采集（写 data/places.json）
 npm run crawl
+
+# 3. 导出 CSV + Excel（export/2gis-astana-places.csv / .xlsx）
+npm run export
 ```
+
+页面「开始爬取」与 `npm run crawl` 等价；「导出 CSV / 导出 Excel」按钮与 `npm run export` 同一套实现（`lib/export.mjs`）。
 
 ### 拿 API Key
 
 1. 打开 https://platform.2gis.com/ 注册
 2. 创建 **Demo Key**（1 个月免费，Places API 1000 次请求）
 3. 创建时勾选 **Places / Catalog Search API**
-4. 把 Key 填到页面「设置」里（或写入 `.env` 的 `2GIS_API_KEY=`）
+4. Key 填到页面「设置」里，或写入 `.env` 的 `2GIS_API_KEY=`
 
 ### 采集关键词（俄语）
 
 | 类型 | 关键词 | 说明 |
 | --- | --- | --- |
-| 经销商 | `автосалон` / `официальный дилер` | service（自动标记「品牌授权」） |
-| 售后 | `официальный сервис` | service |
-| 维修厂 | `автосервис` / `СТО` | repair |
+| 经销商 | `автосалон` / `официальный дилер` | 自动标记「品牌授权」 |
+| 售后 | `официальный сервис` | 品牌授权 |
+| 维修厂 | `автосервис` / `СТО` | 维修点 |
+| 驾校 | `автошкола` | 驾校 |
 | 重点品牌 | `GAC` / `Honda` / `Guangwu` | 广汽 / 广本 / 广物（页面高亮） |
 
-## 补全电话/WhatsApp（Playwright 方式，绕过 2gis.kg 人机验证）
+## 补全电话 / WhatsApp（免费 Key 必需）
 
-免费 Key 拿不到 `contact_groups`；而 `2gis.kg` 门店页对部分网络有 JS 指纹挑战，纯 `fetch` 会被拦（`Forbidden`）。可用真实浏览器（Playwright）抓：
+免费 Demo Key 不返回 `contact_groups`，只能打开 `2gis.kz/astana/firm/{id}` 门店页提取。实测（本机）：
+
+| 方式 | 结果 |
+| --- | --- |
+| 纯 `fetch` | **HTTP 403**（挑战页） |
+| Playwright **无头** | 跳转到 `https://captcha.2gis.ru/form` |
+| Playwright **有头 + 真实 UA** | ✅ 正常返回，HTML 里直接有 `tel:` / `wa.me` |
+| Playwright 有头 + **伪造 UA** | ❌ 跳 `2gis.kz/museum`（UA 与内核版本不一致被判） |
+
+所以补全要跑有头浏览器（脚本默认就是有头，**不要**覆盖 userAgent）：
 
 ```bash
-# 0) 安装浏览器驱动（浏览器内核用系统 Edge / Chrome，或已有的 ms-playwright chromium）
-npm install playwright-core
-
-# 1) 先手动过验证并保存登录状态（有头浏览器，人工点开几个商家确认能看到电话）
+# 先手动过验证存 cookie（可选，但能显著降低挑战概率）
 npm run auth
-#    会保存到 data/2gis-storage-state.json
 
-# 2) 打开你的代理（建议吉尔吉斯斯坦住宅 IP），然后浏览器方式补全
 $env:CRAWL_ENRICH_BROWSER='1'
-$env:CRAWL_PROXY='http://user:pass@host:port'            # 可选，按你的代理格式
-$env:CRAWL_STORAGE_STATE='data/2gis-storage-state.json'  # 可选，复用已过验证的 cookie
-$env:CRAWL_BROWSER_HEADLESS='0'                          # 可选，有头模式调试
+$env:CRAWL_ENRICH_DELAY_MS='2000'          # 每家店间隔，别太小
+# $env:CRAWL_PROXY='http://user:pass@host:port'   # 需要时挂住宅代理
 npm run crawl
 ```
 
-可用环境变量：
-
 | 变量 | 说明 |
 | --- | --- |
-| `CRAWL_ENRICH_BROWSER=1` | 启用 Playwright 浏览器补全（否则默认走 `fetch`） |
-| `CRAWL_BROWSER_EXECUTABLE` | 指定 Chromium/Chrome/Edge 路径（默认自动找 Edge → Chrome → ms-playwright） |
-| `CRAWL_PROXY` | 代理地址，如 `http://ip:port` 或 `socks5://ip:port` |
-| `CRAWL_STORAGE_STATE` | 手动过验证导出的 storageState 路径，复用 cookie/localStorage |
-| `CRAWL_BROWSER_HEADLESS=0` | 有头模式（调试用） |
+| `CRAWL_ENRICH_BROWSER=1` | 启用 Playwright 浏览器补全（否则走 `fetch`，必 403） |
+| `CRAWL_BROWSER_HEADLESS=1` | 无头模式（不推荐：必跳 captcha） |
+| `CRAWL_BROWSER_EXECUTABLE` | 指定 Chrome/Edge 路径（默认自动找 Edge → Chrome → ms-playwright） |
+| `CRAWL_PROXY` | 代理地址，如 `http://ip:port` |
+| `CRAWL_STORAGE_STATE` | 手动过验证导出的 storageState 路径 |
 | `CRAWL_ENRICH_DELAY_MS` | 每家店之间的间隔（默认 3000ms，串行） |
+| `CRAWL_MAX_REQUESTS` | API 请求上限（默认 600） |
+| `CRAWL_ENRICH_REQUESTS` | 补全请求上限（默认 400） |
 
-> 注意：2gis.kg 对机房 IP / 国内 IP 权重很高，几乎必出 `Forbidden`；**住宅代理（尤其吉尔吉斯斯坦）是关键**。务必串行、别并发，否则会话容易被封。
-
-## 补全：auto.doska.kg（无需 Key，直接拿电话 / WhatsApp）
-
-吉尔吉斯本地汽修/СТО 服务广告，页面明文电话，很多带 WhatsApp，反爬温和，机房 IP 也能连：
-
-```bash
-npm run crawl:doska
-```
-
-- 范围：比什凯克（`region=1` = Бишкек / Чуйская обл.），采集「Услуги」下的汽修/СТО/钣喷/轮胎/汽车电工等广告。
-- 电话接口：`GET /ajax:phone/?id=<adId>` → `{"phones":[{"n","tel","links"}]}`，`links` 里的 `wa.me/...` 即 WhatsApp。
-- 结果写入 `data/places.json`（`query_id=doska_services`），与 2GIS/Yandex 数据并存。
+> 同一家门店会在多个搜索词下重复出现，补全时按门店 id 去重，只开一次页面、回填所有相关行。
 
 ## 接口参数（已内置在 crawler 里）
 
 - `key`：密钥（必填）
 - `q`：俄语搜索词
-- `region_id`：`112`（Кыргызстан 全国）；脚本再按「比什凯克中心 + 半径」切片，并只保留 `city_alias=bishkek`
-- `locale`：`ru_KG`（吉尔吉斯俄语）/ `ky_KG`（吉尔吉斯语）
+- `region_id`：**68**（阿斯塔纳）
+- `locale`：`ru_KZ`
 - `page_size`：每页最多 10（免费 Key 限制，page 1~5 → 单查询最多 50 条）
-- `fields`：`items.point,items.address,items.name,items.contact_groups,items.org,items.reviews,...`
+- `fields`：`items.point,items.address,items.adm_div,items.name,items.contact_groups,items.org,items.reviews,...`
 - `type=branch`：只搜商户门店
+- 超出 50 条时按「中心点 + 半径」切片，再不够就切 4 象限（`lib/city.mjs` 的 `lat/lon/radius`）
 
 ## 导出字段
 
-名称、城市、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间。
+名称、国家、城市、区县、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间。
+
+Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 
 ## 注意事项 / 坑点
 
-- **免费 Demo Key 拿不到联系方式**：3.0 `items` 不返回 `contact_groups`、2.0 接口 403。脚本会在爬取后逐个打开 `2gis.kg/bishkek/firm/{branchId}` 门店页，从 SSR 内嵌 JSON / `tel:` / `wa.me` 链接里补全电话和 WhatsApp；但 **2gis.kg 现在对部分网络启用了 JS 人机验证（servicepipe 挑战页）**，纯 `fetch` 拿不到真实页面，此时会连续失败 5 次后自动停止。
-- **要稳定拿到电话/WhatsApp，请用有 `contact_groups` 权限的 2GIS Key**（付费/商业版），重跑后脚本会直接从 API 结果里解析，不需要抓门店页。
-- **门店页 URL 用 branch id**：`items[].id` 是门店 id，`items[].org.id` 是组织 id；2gis.kg 门店页只认门店 id，脚本已修正。
-- **电话不是每家都有**：很多 СТО 只留 WhatsApp；WhatsApp 会单独提取到 WhatsApp 列。
-- **Demo key 1000 次用完即停**：适合原型采集；批量长期同步要订阅。
+- **Demo Key 拿不到联系方式**：`contact_groups` 被静默忽略，必须靠门店页补全（有头浏览器）。
+- **号码按国家归一化**：`lib/contacts.mjs` 用 `lib/city.mjs` 的 `dial/nsn` 归一化，哈萨克斯坦 `8 (701) 123-45-67` → `+77011234567`。
+- **补全必须串行**：并发会让会话很快被挑战。
 - **搜索词必须俄语**：中文几乎搜不到结果。
-- **评分字段**：优先取 `items.reviews`（`general_rating`/`general_review_count`）；若某 key/套餐不支持该字段，脚本会自动降级为基础字段（评分显示 `—`）。
-- 2GIS 是官方授权 API，和爬虫不是一回事，拿到的数据可合规入库对接业务。
+- **2gis.uz 从部分网络访问很慢**：乌兹别克分支请先确认 `https://2gis.uz/tashkent` 能打开再跑补全。
+- 2GIS 服务条款禁止批量抓取网页数据；大批量 / 商业用途请优先考虑 2GIS 官方付费 API（付费 key 才返回 `contact_groups`）。
+

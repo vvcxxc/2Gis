@@ -6,7 +6,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 import { readPlaces, readSettings, writeSettings, snapshotData, listHistory, restoreHistory } from './lib/store.mjs'
-import { buildXlsx } from './lib/xlsx.mjs'
+import { buildCsv, buildExcel } from './lib/export.mjs'
+import { CITY } from './lib/city.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -14,8 +15,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 try { process.loadEnvFile(path.join(__dirname, '.env')) } catch {}
 
 const PORT = Number(process.env.PORT) || 3020
-
-const TYPE_CN = { driving_school: '驾校', repair: '维修点', service: '品牌售后', other: '其他' }
 
 let state = {
   running: false,
@@ -186,57 +185,7 @@ function stopCrawl() {
   return getCrawlState()
 }
 
-// ── CSV 导出 ──
-const CSV_HEADERS = ['名称', '城市', '地址', '电话', 'WhatsApp', '网站', '邮箱', '分类', '服务类型', '是否品牌授权', '评分', '评论数', '经度', '纬度', '来源查询', '2GIS链接', '采集时间']
-
-function csvCell(v) {
-  const s = v == null ? '' : String(v)
-  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"'
-  return s
-}
-
-function placeRow(p) {
-  return [
-    p.name,
-    p.city,
-    p.address,
-    (p.phones || []).join(' / ') || p.phone || '',
-    (p.whatsapps || []).join(' / ') || p.whatsapp || '',
-    (p.websites || []).join(' / ') || p.website || '',
-    (p.emails || []).join(' / ') || p.email || '',
-    (p.categories || []).join(' / '),
-    TYPE_CN[p.type] || p.type || '',
-    p.is_authorized ? '是' : '否',
-    p.rating,
-    p.review_count,
-    p.lat,
-    p.lon,
-    p.query_label || '',
-    p.gis_url || '',
-    p.crawl_at || '',
-  ]
-}
-
-function buildCsv() {
-  const rows = readPlaces()
-  const lines = [CSV_HEADERS.map(csvCell).join(',')]
-  for (const p of rows) lines.push(placeRow(p).map(csvCell).join(','))
-  return '\uFEFF' + lines.join('\r\n')
-}
-
-function buildExcel() {
-  const places = readPlaces()
-  const typeRows = (t) => places.filter((p) => p.type === t).map(placeRow)
-  const otherRows = places.filter((p) => !['driving_school', 'repair', 'service'].includes(p.type)).map(placeRow)
-  const sheets = [
-    { name: '全部', rows: [CSV_HEADERS, ...places.map(placeRow)] },
-    { name: '驾校', rows: [CSV_HEADERS, ...typeRows('driving_school')] },
-    { name: '维修点', rows: [CSV_HEADERS, ...typeRows('repair')] },
-    { name: '品牌售后', rows: [CSV_HEADERS, ...typeRows('service')] },
-    { name: '其他', rows: [CSV_HEADERS, ...otherRows] },
-  ]
-  return buildXlsx(sheets)
-}
+// ── CSV / Excel 导出（实现见 lib/export.mjs）──
 
 // ── 静态/JSON 响应 ──
 const MIME = {
@@ -285,7 +234,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/places') {
     const rows = readPlaces()
-    sendJson(res, 200, { code: 200, msg: 'ok', rows, count: rows.length })
+    sendJson(res, 200, { code: 200, msg: 'ok', rows, count: rows.length, target: CITY })
     return
   }
 
@@ -345,20 +294,20 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/export-csv') {
     res.writeHead(200, {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="2gis-places.csv"',
+      'Content-Disposition': `attachment; filename="2gis-${CITY.alias}-places.csv"`,
       'Cache-Control': 'no-store',
     })
-    res.end(buildCsv())
+    res.end(buildCsv(readPlaces()))
     return
   }
 
   if (pathname === '/api/export-excel') {
     res.writeHead(200, {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': 'attachment; filename="2gis-places.xlsx"',
+      'Content-Disposition': `attachment; filename="2gis-${CITY.alias}-places.xlsx"`,
       'Cache-Control': 'no-store',
     })
-    res.end(buildExcel())
+    res.end(buildExcel(readPlaces()))
     return
   }
 
