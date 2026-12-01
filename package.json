@@ -9,6 +9,8 @@
     "crawl": "node crawlers/2gis.mjs",
     "crawl:web": "node crawlers/2gis-web.mjs",
     "clean:junk": "node tools/clean-junk.mjs",
+    "key:check": "node tools/key-check.mjs",
+    "stats": "node tools/stats.mjs",
     "crawl:yandex": "node crawlers/yandex.mjs",
     "crawl:doska": "node crawlers/doska.mjs",
     "auth": "node scripts/manual-auth.mjs",

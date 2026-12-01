@@ -13,6 +13,8 @@
 >
 > `region_id` 可用 Catalog API 现查：
 > `https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Астана`
+>
+> 📖 **换新 Key 之后怎么接着干**：见 [RUNBOOK.md](RUNBOOK.md)（含断点续跑、补全、清洗、导出的完整命令）
 
 ## 目录结构
 
@@ -20,6 +22,7 @@
 2GIS/
 ├── lib/city.mjs            # ★ 目标国家/首都配置（切国家只改这里）
 ├── crawlers/2gis.mjs       # 2GIS API 采集 + 门店页电话/WhatsApp 补全
+├── crawlers/2gis-web.mjs   # 网页版兜底采集（无 Key 时用，真实浏览器翻搜索结果页）
 ├── lib/store.mjs           # 本地 JSON 读写 / 快照 / 设置
 ├── lib/contacts.mjs        # 联系方式解析（contact_groups / 门店页 HTML）+ 号码按国家归一化
 ├── lib/browser-enrich.mjs  # Playwright 有头浏览器补全（绕 2GIS 反爬）
@@ -31,7 +34,12 @@
 ├── export/                 # `npm run export` 产出的 csv / xlsx
 ├── server.mjs              # 轻量服务：页面 + 数据/爬取 API
 ├── report.html             # 页面（Vue 3 + Element Plus，本地离线加载）
-├── tools/export.mjs        # CLI 导出
+├── tools/
+│   ├── export.mjs          # CLI 导出
+│   ├── stats.mjs           # 数据进度统计
+│   ├── clean-junk.mjs      # 清洗 2GIS 客服邮箱 / 平台号
+│   └── key-check.mjs       # 检查 API Key 是否可用
+├── RUNBOOK.md              # ★ 换新 Key 后的续跑手册
 ├── crawler/                # 早期 Excel 版脚本（吉尔吉斯专用，已归档）
 └── package.json
 ```
@@ -44,10 +52,16 @@ npm start
 # 浏览器打开 http://localhost:3020
 
 # 2. 命令行采集（写 data/places.json）
-npm run crawl
+npm run crawl          # 官方 API（需要可用 Key）
+npm run crawl:web      # 网页版兜底（不需要 Key，真实浏览器翻搜索结果）
 
-# 3. 导出 CSV + Excel（export/2gis-astana-places.csv / .xlsx）
-npm run export
+# 3. 看进度 / 清洗 / 导出
+npm run stats          # 行数、门店数、电话覆盖、各查询词条数
+npm run clean:junk     # 去掉 2GIS 客服邮箱、平台号
+npm run export         # export/2gis-astana-places.csv / .xlsx
+
+# 4. 检查 Key 是否还能用
+npm run key:check
 ```
 
 页面「开始爬取」与 `npm run crawl` 等价；「导出 CSV / 导出 Excel」按钮与 `npm run export` 同一套实现（`lib/export.mjs`）。
@@ -128,7 +142,8 @@ Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 | --- | --- |
 | 数据量 | **743 行 / 419 家门店**（`data/places.json`） |
 | 覆盖搜索词 | 经销商、官方经销商、品牌售后、维修点、维修厂、广汽 GAC（部分） |
-| 电话 | 186 行有电话（有头浏览器补全，仍在续跑中） |
+| 电话 | **186 行有电话**（有头浏览器补全，可继续续跑补齐其余门店） |
+| 清洗 | 已剔除 2GIS 客服邮箱；号码统一归一化成 `+7…` |
 | 导出 | `export/2gis-astana-places.csv` / `.xlsx`（分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他） |
 
 > ⚠️ **Demo Key 中途被 2GIS 封禁**（`apiKeyIsBlocked`，月度额度用尽）：`驾校(автошкола)`、`广本 Honda`、`广物 Guangwu` 三个词没采完。
@@ -141,6 +156,10 @@ Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 补全速度参考：约 3~6 家/分钟（受 2GIS 门店页响应影响），419 家全量约 1~2 小时，可随时中断续跑。
 
 
+## 注意事项 / 坑点
+
+- **Demo Key 会因额度用尽被 2GIS 封**（`apiKeyIsBlocked`）：先 `npm run key:check` 确认；被封时换新 Key，或改用不需要 Key 的 `npm run crawl:web`。
+- **平台号 / 客服邮箱要清洗**：页面里会混进 `help@2gis.ru`、以及同时出现在十几家门店的 2GIS 平台电话；`npm run clean:junk` 会把「同一号码出现在 ≥10 家门店」判定为平台号并剔除。
 - **Demo Key 拿不到联系方式**：`contact_groups` 被静默忽略，必须靠门店页补全（有头浏览器）。
 - **号码按国家归一化**：`lib/contacts.mjs` 用 `lib/city.mjs` 的 `dial/nsn` 归一化，哈萨克斯坦 `8 (701) 123-45-67` → `+77011234567`。
 - **补全必须串行**：并发会让会话很快被挑战。
