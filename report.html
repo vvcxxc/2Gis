@@ -162,12 +162,12 @@
     </el-form-item>
     <el-form-item label="地区 region_id">
       <el-input-number v-model="settings.region_id" :min="0" :controls="false" style="width:160px"></el-input-number>
-      <span class="hint" style="margin:0 0 0 8px">哈萨克斯坦 · 阿斯塔纳 = 68（爬取时已限定阿斯塔纳）</span>
+      <span class="hint" style="margin:0 0 0 8px">乌兹别克斯坦 · 塔什干 = 208（爬取时已限定塔什干）</span>
     </el-form-item>
     <el-form-item label="语言 locale">
       <el-select v-model="settings.locale" style="width:160px">
-        <el-option label="俄语 (ru_KZ)" value="ru_KZ"></el-option>
-        <el-option label="哈萨克语 (kk_KZ)" value="kk_KZ"></el-option>
+        <el-option label="俄语 (ru_UZ)" value="ru_UZ"></el-option>
+        <el-option label="乌兹别克语 (uz_UZ)" value="uz_UZ"></el-option>
         <el-option label="俄语 (ru_RU)" value="ru_RU"></el-option>
       </el-select>
     </el-form-item>
@@ -181,7 +181,7 @@
     </el-form-item>
     <el-form-item label="补全联系方式">
       <el-switch v-model="settings.enrich"></el-switch>
-      <span class="hint" style="margin:0 0 0 8px">爬取后逐个打开 2gis.kz 门店页提取电话 / WhatsApp（免费 Key 必需，需有头浏览器）</span>
+      <span class="hint" style="margin:0 0 0 8px">爬取后逐个打开 2gis.uz 门店页提取电话 / WhatsApp（免费 Key 必需，需有头浏览器）</span>
     </el-form-item>
     <el-form-item label="搜索词（俄语）">
       <div style="width:100%">
@@ -244,7 +244,7 @@
     data() {
       return {
         places: [],
-        target: { country_cn: '哈萨克斯坦', city_cn: '阿斯塔纳', host: '2gis.kz', alias: 'astana', region_id: 68, locale: 'ru_KZ' },
+        target: { country_cn: '乌兹别克斯坦', city_cn: '塔什干', host: '2gis.uz', alias: 'tashkent', region_id: 208, locale: 'ru_UZ' },
         TYPES,
         BRAND_LABELS: { gac: '广汽', honda: '广本', guangwu: '广物' },
         BRAND_COLORS: { gac: '#d81e06', honda: '#e8590c', guangwu: '#7048e8' },
@@ -263,7 +263,7 @@
         crawlTimer: null,
         settingsVisible: false,
         settingsSaving: false,
-        settings: { api_key: '', region_id: 68, locale: 'ru_KZ', page_size: 10, slice: true, enrich: true, queries: [] },
+        settings: { api_key: '', region_id: 208, locale: 'ru_UZ', page_size: 10, slice: true, enrich: true, queries: [] },
         historyVisible: false,
         historyList: [],
       }

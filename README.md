@@ -1,6 +1,6 @@
-# 2GIS 阿斯塔纳（哈萨克斯坦）经销商 / 售后 / 维修厂 / 驾校查询
+# 2GIS 塔什干（乌兹别克斯坦）经销商 / 售后 / 维修厂 / 驾校查询
 
-用 2GIS **Catalog Places API（3.0）** 采集哈萨克斯坦首都 **阿斯塔纳（Астана）** 的经销商（автосалон / официальный дилер）、
+用 2GIS **Catalog Places API（3.0）** 采集乌兹别克斯坦首都 **塔什干（Ташкент）** 的经销商（автосалон / официальный дилер）、
 售后（официальный сервис）、维修厂（автосервис / СТО）、驾校（автошкола），在网页上展示名称、地址、电话、WhatsApp、网站、评分、坐标；
 广汽 / 广本 / 广物 自动高亮，可一键「爬取」并导出 CSV / Excel。数据存本地 JSON（`data/places.json`），无数据库。
 
@@ -8,11 +8,13 @@
 > | 分支 | 国家 | 首都 | region_id | 站点 | 电话区号 |
 > | --- | --- | --- | --- | --- | --- |
 > | `kyrgyzstan` | 吉尔吉斯斯坦 | 比什凯克 | 112 | 2gis.kg / bishkek | +996 |
-> | `kazakhstan`（当前） | 哈萨克斯坦 | 阿斯塔纳 | 68 | 2gis.kz / astana | +7 |
-> | `uzbekistan` | 乌兹别克斯坦 | 塔什干 | 208 | 2gis.uz / tashkent | +998 |
+> | `kazakhstan` | 哈萨克斯坦 | 阿斯塔纳 | 68 | 2gis.kz / astana | +7 |
+> | `uzbekistan`（当前） | 乌兹别克斯坦 | 塔什干 | 208 | 2gis.uz / tashkent | +998 |
 >
 > `region_id` 可用 Catalog API 现查：
-> `https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Астана`
+> `https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Ташкент`
+>
+> 📖 **换新 Key 之后怎么接着干**：见 [RUNBOOK.md](RUNBOOK.md)（含断点续跑、补全、清洗、导出的完整命令）
 
 ## 目录结构
 
@@ -20,6 +22,7 @@
 2GIS/
 ├── lib/city.mjs            # ★ 目标国家/首都配置（切国家只改这里）
 ├── crawlers/2gis.mjs       # 2GIS API 采集 + 门店页电话/WhatsApp 补全
+├── crawlers/2gis-web.mjs   # 网页版兜底采集（无 Key 时用，真实浏览器翻搜索结果页）
 ├── lib/store.mjs           # 本地 JSON 读写 / 快照 / 设置
 ├── lib/contacts.mjs        # 联系方式解析（contact_groups / 门店页 HTML）+ 号码按国家归一化
 ├── lib/browser-enrich.mjs  # Playwright 有头浏览器补全（绕 2GIS 反爬）
@@ -31,7 +34,12 @@
 ├── export/                 # `npm run export` 产出的 csv / xlsx
 ├── server.mjs              # 轻量服务：页面 + 数据/爬取 API
 ├── report.html             # 页面（Vue 3 + Element Plus，本地离线加载）
-├── tools/export.mjs        # CLI 导出
+├── tools/
+│   ├── export.mjs          # CLI 导出
+│   ├── stats.mjs           # 数据进度统计
+│   ├── clean-junk.mjs      # 清洗 2GIS 客服邮箱 / 平台号
+│   └── key-check.mjs       # 检查 API Key 是否可用
+├── RUNBOOK.md              # ★ 换新 Key 后的续跑手册
 ├── crawler/                # 早期 Excel 版脚本（吉尔吉斯专用，已归档）
 └── package.json
 ```
@@ -44,10 +52,16 @@ npm start
 # 浏览器打开 http://localhost:3020
 
 # 2. 命令行采集（写 data/places.json）
-npm run crawl
+npm run crawl          # 官方 API（需要可用 Key）
+npm run crawl:web      # 网页版兜底（不需要 Key，真实浏览器翻搜索结果）
 
-# 3. 导出 CSV + Excel（export/2gis-astana-places.csv / .xlsx）
-npm run export
+# 3. 看进度 / 清洗 / 导出
+npm run stats          # 行数、门店数、电话覆盖、各查询词条数
+npm run clean:junk     # 去掉 2GIS 客服邮箱、平台号
+npm run export         # export/2gis-tashkent-places.csv / .xlsx
+
+# 4. 检查 Key 是否还能用
+npm run key:check
 ```
 
 页面「开始爬取」与 `npm run crawl` 等价；「导出 CSV / 导出 Excel」按钮与 `npm run export` 同一套实现（`lib/export.mjs`）。
@@ -71,7 +85,7 @@ npm run export
 
 ## 补全电话 / WhatsApp（免费 Key 必需）
 
-免费 Demo Key 不返回 `contact_groups`，只能打开 `2gis.kz/astana/firm/{id}` 门店页提取。实测（本机）：
+免费 Demo Key 不返回 `contact_groups`，只能打开 `2gis.uz/tashkent/firm/{id}` 门店页提取。实测（本机，2gis.kz 已验证；2gis.uz 行为一致但国内网络访问不稳、常超时，需重试）：
 
 | 方式 | 结果 |
 | --- | --- |
@@ -79,7 +93,6 @@ npm run export
 | Playwright **无头** | 跳转到 `https://captcha.2gis.ru/form` |
 | Playwright **有头 + 真实 UA** | ✅ 正常返回，HTML 里直接有 `tel:` / `wa.me` |
 | Playwright 有头 + **伪造 UA** | ❌ 跳 `2gis.kz/museum`（UA 与内核版本不一致被判） |
-
 所以补全要跑有头浏览器（脚本默认就是有头，**不要**覆盖 userAgent）：
 
 ```bash
@@ -105,12 +118,31 @@ npm run crawl
 
 > 同一家门店会在多个搜索词下重复出现，补全时按门店 id 去重，只开一次页面、回填所有相关行。
 
+## 网页版兜底采集（不需要 API Key）
+
+Key 被封 / 额度用尽时，`crawlers/2gis-web.mjs` 用真实浏览器打开
+`https://2gis.uz/tashkent/search/<词>/page/<N>`，从页面 `initialState` 里取门店列表（每页约 12 条）。
+
+```powershell
+npm run crawl:web
+
+# 只跑某几个词 / 控制翻页深度
+$env:WEB_QUERIES='dealer,driving_school'
+$env:WEB_MAX_PAGES='8'      # 每个词最多翻 8 页
+$env:WEB_DELAY_MS='3000'    # 翻页间隔
+npm run crawl:web
+```
+
+- 优点：完全不需要 Key；缺点：没有评分/评论等完整字段，且**电话仍需第 3 步补全**
+- 同样必须**有头浏览器**（无头会被挑战页拦住）
+- 结果会写 `source: "web"` 字段，方便区分数据来源
+
 ## 接口参数（已内置在 crawler 里）
 
 - `key`：密钥（必填）
 - `q`：俄语搜索词
-- `region_id`：**68**（阿斯塔纳）
-- `locale`：`ru_KZ`
+- `region_id`：**208**（塔什干）
+- `locale`：`ru_UZ`
 - `page_size`：每页最多 10（免费 Key 限制，page 1~5 → 单查询最多 50 条）
 - `fields`：`items.point,items.address,items.adm_div,items.name,items.contact_groups,items.org,items.reviews,...`
 - `type=branch`：只搜商户门店
@@ -122,10 +154,26 @@ npm run crawl
 
 Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 
+## 本次采集情况（塔什干，2026-12-01）
+
+| 项 | 值 |
+| --- | --- |
+| 数据量 | **565 行 / 380 家门店**（`data/places.json`） |
+| 采集方式 | **网页版兜底**（Demo Key 被封，走 `npm run crawl:web`） |
+| 电话 | **18 行有电话**（补全只跑了一小段就中断，其余可续跑） |
+| 清洗 | 已剔除 2GIS 客服邮箱 + 平台号 `+998712021312`（16 家重复） |
+| 导出 | `export/2gis-tashkent-places.csv` / `.xlsx` |
+| 各查询词 | 经销商 95 / 官方经销商 94 / 品牌售后 13 / 维修点 94 / 维修厂 93 / 驾校 96 / GAC 28 / Honda 52 / Guangwu 0 |
+
+> `Guangwu`（广物）在塔什干确实没有结果，不是漏采。
+> 明天拿到新 Key 后按 [RUNBOOK.md](RUNBOOK.md) 第 2~4 步：`npm run crawl` 用官方 API 重采 → 补全电话 → 清洗导出。
+
 ## 注意事项 / 坑点
 
+- **Demo Key 会因额度用尽被 2GIS 封**（`apiKeyIsBlocked`）：先 `npm run key:check` 确认；被封时换新 Key，或改用不需要 Key 的 `npm run crawl:web`。
+- **平台号 / 客服邮箱要清洗**：页面里会混进 `help@2gis.ru`、以及同时出现在十几家门店的 2GIS 平台电话；`npm run clean:junk` 会把「同一号码出现在 ≥10 家门店」判定为平台号并剔除。
 - **Demo Key 拿不到联系方式**：`contact_groups` 被静默忽略，必须靠门店页补全（有头浏览器）。
-- **号码按国家归一化**：`lib/contacts.mjs` 用 `lib/city.mjs` 的 `dial/nsn` 归一化，哈萨克斯坦 `8 (701) 123-45-67` → `+77011234567`。
+- **号码按国家归一化**：`lib/contacts.mjs` 用 `lib/city.mjs` 的 `dial/nsn` 归一化，乌兹别克斯坦 `90 123 45 67` → `+998901234567`。
 - **补全必须串行**：并发会让会话很快被挑战。
 - **搜索词必须俄语**：中文几乎搜不到结果。
 - **2gis.uz 从部分网络访问很慢**：乌兹别克分支请先确认 `https://2gis.uz/tashkent` 能打开再跑补全。
