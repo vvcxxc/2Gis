@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node server.mjs",
     "crawl": "node crawlers/2gis.mjs",
+    "crawl:web": "node crawlers/2gis-web.mjs",
+    "clean:junk": "node tools/clean-junk.mjs",
     "crawl:yandex": "node crawlers/yandex.mjs",
     "crawl:doska": "node crawlers/doska.mjs",
     "auth": "node scripts/manual-auth.mjs",

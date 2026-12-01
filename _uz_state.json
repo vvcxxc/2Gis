@@ -1,0 +1,72 @@
+[
+  {
+    "path": "state.data.entity.profile.70000001118917392.data",
+    "id": "70000001118917392",
+    "name": "Svetofor, автошкола",
+    "address": "улица Амира Темура, 47",
+    "point": {
+      "lat": 41.297497,
+      "lon": 69.286449
+    },
+    "rubrics": [
+      "Автошколы"
+    ],
+    "contacts": null
+  },
+  {
+    "path": "state.data.entity.profile.70000001117669106.data",
+    "id": "70000001117669106",
+    "name": "Elita, автошкола",
+    "address": "Минор жилмассив, 122Б",
+    "point": {
+      "lat": 41.328759,
+      "lon": 69.281668
+    },
+    "rubrics": [
+      "Автошколы"
+    ],
+    "contacts": null
+  },
+  {
+    "path": "state.data.entity.profile.70000001076999273.data",
+    "id": "70000001076999273",
+    "name": "Auto lady, автошкола",
+    "address": "Сагбон, 241а",
+    "point": {
+      "lat": 41.34441,
+      "lon": 69.22918
+    },
+    "rubrics": [
+      "Автошколы"
+    ],
+    "contacts": null
+  },
+  {
+    "path": "state.data.entity.profile.70000001037149589.data",
+    "id": "70000001037149589",
+    "name": "Damal, автошкола",
+    "address": "улица Фурката, 1",
+    "point": {
+      "lat": 41.313136,
+      "lon": 69.240675
+    },
+    "rubrics": [
+      "Автошколы"
+    ],
+    "contacts": null
+  },
+  {
+    "path": "state.data.entity.profile.70000001110978450.data",
+    "id": "70000001110978450",
+    "name": "Avtovoditel, автошкола",
+    "address": "жилмассив Джангох, 15ц",
+    "point": {
+      "lat": 41.329105,
+      "lon": 69.249264
+    },
+    "rubrics": [
+      "Автошколы"
+    ],
+    "contacts": null
+  }
+]

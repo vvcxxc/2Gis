@@ -122,7 +122,24 @@ npm run crawl
 
 Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 
-## 注意事项 / 坑点
+## 本次采集情况（阿斯塔纳，2026-12-01）
+
+| 项 | 值 |
+| --- | --- |
+| 数据量 | **743 行 / 419 家门店**（`data/places.json`） |
+| 覆盖搜索词 | 经销商、官方经销商、品牌售后、维修点、维修厂、广汽 GAC（部分） |
+| 电话 | 186 行有电话（有头浏览器补全，仍在续跑中） |
+| 导出 | `export/2gis-astana-places.csv` / `.xlsx`（分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他） |
+
+> ⚠️ **Demo Key 中途被 2GIS 封禁**（`apiKeyIsBlocked`，月度额度用尽）：`驾校(автошкола)`、`广本 Honda`、`广物 Guangwu` 三个词没采完。
+> 恢复办法（任选）：
+> 1. 换一个新的 2GIS Key（页面「设置」或 `.env`），再 `npm run crawl`；
+> 2. 没 Key 也能采：`npm run crawl:web`（网页版兜底，真实浏览器翻搜索结果页，**不需要 API Key**）；
+> 3. 电话补全可单独续跑（已补过的会自动跳过）：
+>    `$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; npm run crawl`
+
+补全速度参考：约 3~6 家/分钟（受 2GIS 门店页响应影响），419 家全量约 1~2 小时，可随时中断续跑。
+
 
 - **Demo Key 拿不到联系方式**：`contact_groups` 被静默忽略，必须靠门店页补全（有头浏览器）。
 - **号码按国家归一化**：`lib/contacts.mjs` 用 `lib/city.mjs` 的 `dial/nsn` 归一化，哈萨克斯坦 `8 (701) 123-45-67` → `+77011234567`。
