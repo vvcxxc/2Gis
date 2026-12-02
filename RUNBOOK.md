@@ -33,7 +33,7 @@ npm run key:check
 $env:CRAWL_ENRICH='0'; npm run crawl
 
 # 5) 有头浏览器补联系方式
-$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; npm run crawl
+$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; $env:CRAWL_ENRICH_EXPORT_EVERY='100'; npm run crawl
 
 # 6) 清洗 + 统计 + 导出
 npm run clean:junk
