@@ -1,6 +1,6 @@
-# 2GIS 阿斯塔纳（哈萨克斯坦）经销商 / 售后 / 维修厂 / 驾校查询
+# 2GIS 阿拉木图（哈萨克斯坦）经销商 / 售后 / 维修厂 / 驾校查询
 
-用 2GIS **Catalog Places API（3.0）** 采集哈萨克斯坦首都 **阿斯塔纳（Астана）** 的经销商（автосалон / официальный дилер）、
+用 2GIS **Catalog Places API（3.0）** 采集哈萨克斯坦最大城市 **阿拉木图（Алматы）** 的经销商（автосалон / официальный дилер）、
 售后（официальный сервис）、维修厂（автосервис / СТО）、驾校（автошкола），在网页上展示名称、地址、电话、WhatsApp、网站、评分、坐标；
 广汽 / 广本 / 广物 自动高亮，可一键「爬取」并导出 CSV / Excel。数据存本地 JSON（`data/places.json`），无数据库。
 
@@ -8,11 +8,13 @@
 > | 分支 | 国家 | 首都 | region_id | 站点 | 电话区号 |
 > | --- | --- | --- | --- | --- | --- |
 > | `kyrgyzstan` | 吉尔吉斯斯坦 | 比什凯克 | 112 | 2gis.kg / bishkek | +996 |
-> | `kazakhstan`（当前） | 哈萨克斯坦 | 阿斯塔纳 | 68 | 2gis.kz / astana | +7 |
+> | `kazakhstan`（当前） | 哈萨克斯坦 | 阿拉木图 | 67 | 2gis.kz / almaty | +7 |
 > | `uzbekistan` | 乌兹别克斯坦 | 塔什干 | 208 | 2gis.uz / tashkent | +998 |
 >
+> 同一 `kazakhstan` 分支此前做过阿斯塔纳（region_id 68 / `2gis.kz/astana`），导出文件 `export/阿斯塔纳-驾校、维修点、售后.*` 已保留；换城市只改 `lib/city.mjs`。
+>
 > `region_id` 可用 Catalog API 现查：
-> `https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Астана`
+> `https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Алматы`
 >
 > 📖 **换新 Key 之后怎么接着干**：见 [RUNBOOK.md](RUNBOOK.md)（含断点续跑、补全、清洗、导出的完整命令）
 > 🗂 **跨会话交接**：见 [HANDOVER.md](HANDOVER.md)（分支 / 数据现状 / 环境坑点 / 明天待办）
@@ -59,7 +61,7 @@ npm run crawl:web      # 网页版兜底（不需要 Key，真实浏览器翻搜
 # 3. 看进度 / 清洗 / 导出
 npm run stats          # 行数、门店数、电话覆盖、各查询词条数
 npm run clean:junk     # 去掉 2GIS 客服邮箱、平台号
-npm run export         # export/2gis-astana-places.csv / .xlsx
+npm run export         # export/阿斯塔纳-驾校、维修点、售后.csv / .xlsx
 
 # 4. 检查 Key 是否还能用
 npm run key:check
@@ -133,9 +135,35 @@ npm run crawl
 
 ## 导出字段
 
-名称、国家、城市、区县、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间。
+名称、城市、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间（17 列，对齐比什凯克参考文件）。
 
 Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
+
+## 本次采集情况（阿拉木图，2026-12-02）
+
+| 项 | 值 |
+| --- | --- |
+| 城市配置 | `region_id=67` / `2gis.kz/almaty` / `ru_KZ` / `+7` |
+| 数据量 | **1521 行 / 994 家门店**（`data/places.json`） |
+| 搜索词 | 经销商 251 / 官方经销商 159 / 品牌售后 23 / 维修点 452 / 维修厂 357 / 驾校 151 / GAC 95 / Honda 33 / Guangwu 0 |
+| 电话 | **1401 行有电话**，WhatsApp **1334 行**，网站/邮箱 **349 行** |
+| 补全 | 有头 Edge 浏览器补 994 家，成功 990 / 失败 4 |
+| 清洗 | `npm run clean:junk` 剔除 1378 个平台号/占位号，改动 869 行 |
+| 导出 | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx`（5 个分表，17 列） |
+| 备份 | 切换城市前的阿斯塔纳 `places.json` 已备份到 `data/history/places.astana.backup.20261202-091524.json`（该目录 gitignore） |
+
+### 这次具体怎么做的
+
+1. 调 `Catalog API 2.0 region/search` 查 `Алматы`，拿到 `region_id=67`。
+2. 备份阿斯塔纳 `data/places.json` 和 `data/settings.json` 到 `data/history/`。
+3. 只改 `lib/city.mjs`：城市名、alias、region_id、经纬度；`report.html` 的展示文案和下载文件名同步。
+4. 删除只含阿斯塔纳补采词的 `data/settings.json`，恢复默认 9 个搜索词。
+5. `npm run key:check` 确认新 Key 在 `region_id=67` 可用（автосалон 命中 434）。
+6. `$env:CRAWL_ENRICH='0'; npm run crawl` 全量采集。
+7. `$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; npm run crawl` 有头浏览器补联系方式。
+8. `npm run clean:junk` → `npm run stats` → `npm run export`。
+
+> 备用 Key 存在 `.env.backup`（已被 `.gitignore` 忽略）。当前 `.env` 额度用尽报 `apiKeyIsBlocked` 时，把 `.env.backup` 的内容覆盖到 `.env` 再跑 `npm run key:check`。
 
 ## 本次采集情况（阿斯塔纳，2026-12-01）
 
@@ -145,7 +173,7 @@ Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 | 覆盖搜索词 | 经销商、官方经销商、品牌售后、维修点、维修厂、广汽 GAC（部分） |
 | 电话 | **186 行有电话**（有头浏览器补全，可继续续跑补齐其余门店） |
 | 清洗 | 已剔除 2GIS 客服邮箱；号码统一归一化成 `+7…` |
-| 导出 | `export/2gis-astana-places.csv` / `.xlsx`（分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他） |
+| 导出 | `export/阿斯塔纳-驾校、维修点、售后.csv` / `.xlsx`（分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他） |
 
 > ⚠️ **Demo Key 中途被 2GIS 封禁**（`apiKeyIsBlocked`，月度额度用尽）：`驾校(автошкола)`、`广本 Honda`、`广物 Guangwu` 三个词没采完。
 > 恢复办法（任选）：

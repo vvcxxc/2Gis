@@ -294,7 +294,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/export-csv') {
     res.writeHead(200, {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="2gis-${CITY.alias}-places.csv"`,
+      'Content-Disposition': `attachment; filename="${CITY.city_cn}-驾校、维修点、售后.csv"`,
       'Cache-Control': 'no-store',
     })
     res.end(buildCsv(readPlaces()))
@@ -304,7 +304,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/export-excel') {
     res.writeHead(200, {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': `attachment; filename="2gis-${CITY.alias}-places.xlsx"`,
+      'Content-Disposition': `attachment; filename="${CITY.city_cn}-驾校、维修点、售后.xlsx"`,
       'Cache-Control': 'no-store',
     })
     res.end(buildExcel(readPlaces()))

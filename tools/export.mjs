@@ -15,7 +15,11 @@ if (!places.length) {
   console.log('data/places.json 为空，先跑采集：npm run crawl')
   process.exit(1)
 }
-const out = writeExportFiles(path.join(ROOT, 'export'), places, `2gis-${CITY.alias}-places`)
+const out = writeExportFiles(
+  path.join(ROOT, 'export'),
+  places,
+  `${CITY.city_cn}-驾校、维修点、售后`,
+)
 
 const byType = {}
 let withPhone = 0

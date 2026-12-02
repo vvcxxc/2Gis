@@ -1,17 +1,58 @@
 # 续跑手册（换新 2GIS Key 之后）
 
-> 目标：把 **哈萨克斯坦 · 阿斯塔纳** 的采集补齐（缺驾校 / Honda / Guangwu），并把电话补全跑完。
+> 当前目标：**哈萨克斯坦 · 阿拉木图** 已完成采集、联系方式补全、清洗和导出。
+> 同一分支此前做过阿斯塔纳，导出文件保留在 `export/阿斯塔纳-驾校、维修点、售后.*`；换城市只改 `lib/city.mjs`。
 > 采集、补全、清洗、导出都是**可断点续跑**的，重复执行不会重复劳动。
 
 ---
 
-## 0. 现在的进度（2026-12-01）
+## 0. 当前进度（2026-12-02 · 阿拉木图）
+
+| 项 | 数值 |
+| --- | --- |
+| 城市配置 | `region_id=67` / `2gis.kz/almaty` / `ru_KZ` / `+7` |
+| 数据 | `data/places.json`：**1521 行 / 994 家门店** |
+| 电话 | **1401 行有电话** / WhatsApp **1334 行** / 网站邮箱 **349 行** |
+| 导出 | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx`（5 表 / 17 列） |
+| 补全 | 有头 Edge 补 994 家，成功 990 / 失败 4 |
+| 清洗 | 剔除 1378 个平台号/占位号 |
+
+### 操作记录
+
+```powershell
+# 1) 查 region_id（用 Catalog API 2.0）
+# GET https://catalog.api.2gis.com/2.0/region/search?key=KEY&q=Алматы  → 67
+
+# 2) 备份旧城市数据，改 lib/city.mjs，删掉只含补采词的 data/settings.json
+Copy-Item data\places.json data\history\places.astana.backup.20261202-091524.json
+
+# 3) 验证 Key
+npm run key:check
+
+# 4) 全量采集（不跑 fetch 补全）
+$env:CRAWL_ENRICH='0'; npm run crawl
+
+# 5) 有头浏览器补联系方式
+$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; npm run crawl
+
+# 6) 清洗 + 统计 + 导出
+npm run clean:junk
+npm run stats
+npm run export
+```
+
+> 备用 Key 在 `.env.backup`（gitignore）。当前 `.env` 报 `apiKeyIsBlocked` 时：
+> `Copy-Item .env.backup .env -Force`，然后再 `npm run key:check`。
+
+---
+
+## 0b. 历史进度（2026-12-01 · 阿斯塔纳）
 
 | 项 | 数值 |
 | --- | --- |
 | 数据 | `data/places.json`：**743 行 / 419 家门店** |
 | 电话 | **186 行有电话**（补全跑了一部分，剩余可续跑） |
-| 导出 | `export/2gis-astana-places.csv` / `.xlsx` |
+| 导出 | `export/阿斯塔纳-驾校、维修点、售后.csv` / `.xlsx` |
 | 已采搜索词 | 经销商、官方经销商、品牌售后、维修点、维修厂、广汽 GAC |
 | 没采完 | `автошкола`（驾校）、`Honda`、`Guangwu` |
 
@@ -91,7 +132,7 @@ npm run crawl
 ```powershell
 npm run clean:junk   # 去掉 2GIS 客服邮箱、平台号（出现在 ≥10 家门店的号码）
 npm run stats        # 看行数/门店数/电话覆盖/各查询词条数
-npm run export       # 写 export/2gis-astana-places.csv + .xlsx
+npm run export       # 写 export/阿斯塔纳-驾校、维修点、售后.csv + .xlsx
 ```
 
 `export` 的 Excel 分 5 个表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。

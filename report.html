@@ -162,7 +162,7 @@
     </el-form-item>
     <el-form-item label="地区 region_id">
       <el-input-number v-model="settings.region_id" :min="0" :controls="false" style="width:160px"></el-input-number>
-      <span class="hint" style="margin:0 0 0 8px">哈萨克斯坦 · 阿斯塔纳 = 68（爬取时已限定阿斯塔纳）</span>
+      <span class="hint" style="margin:0 0 0 8px">哈萨克斯坦 · 阿拉木图 = 67（爬取时已限定阿拉木图）</span>
     </el-form-item>
     <el-form-item label="语言 locale">
       <el-select v-model="settings.locale" style="width:160px">
@@ -244,7 +244,7 @@
     data() {
       return {
         places: [],
-        target: { country_cn: '哈萨克斯坦', city_cn: '阿斯塔纳', host: '2gis.kz', alias: 'astana', region_id: 68, locale: 'ru_KZ' },
+        target: { country_cn: '哈萨克斯坦', city_cn: '阿拉木图', host: '2gis.kz', alias: 'almaty', region_id: 67, locale: 'ru_KZ' },
         TYPES,
         BRAND_LABELS: { gac: '广汽', honda: '广本', guangwu: '广物' },
         BRAND_COLORS: { gac: '#d81e06', honda: '#e8590c', guangwu: '#7048e8' },
@@ -420,7 +420,7 @@
         if (!this.places.length) { this.toast('暂无数据可导出'); return }
         const a = document.createElement('a')
         a.href = '/api/export-csv'
-        a.download = '2gis-places.csv'
+        a.download = '阿拉木图-驾校、维修点、售后.csv'
         document.body.appendChild(a)
         a.click()
         a.remove()
@@ -429,7 +429,7 @@
         if (!this.places.length) { this.toast('暂无数据可导出'); return }
         const a = document.createElement('a')
         a.href = '/api/export-excel'
-        a.download = '2gis-places.xlsx'
+        a.download = '阿拉木图-驾校、维修点、售后.xlsx'
         document.body.appendChild(a)
         a.click()
         a.remove()

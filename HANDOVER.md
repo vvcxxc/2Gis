@@ -1,6 +1,6 @@
 # 交接文档 · 2GIS 中亚三国（比什凯克 / 阿斯塔纳 / 塔什干）门店采集
 
-> 最后更新：2026-12-01
+> 最后更新：2026-12-02
 > **本文件所在分支：`kazakhstan`**（`uzbekistan` / `kyrgyzstan` 分支上内容相同，仅此行不同）
 > **新对话请从第 3 节「明天要做什么」开始读**，其余是背景与踩坑记录。
 
@@ -10,8 +10,8 @@
 
 - 仓库：https://github.com/vvcxxc/2Gis.git　（分支 = 国家：`kyrgyzstan` / `kazakhstan` / `uzbekistan`）
 - 工具：Node 脚本，采集 2GIS 门店（经销商 / 品牌售后 / 维修厂 / 驾校），页面展示 + 导出 CSV/Excel，数据存 `data/places.json`
-- **当前卡点**：Demo Key 被 2GIS 封（`apiKeyIsBlocked`，月 1000 次额度用尽）→ 用户在**申请新 Key**
-- 新 Key 到了之后：`npm run key:check` → `npm run crawl` → 补电话 → `clean:junk` → `export` → push（详见第 3 节）
+- **Key 状态**：新 Key 已写入 `.env`（gitignore）；备用 Key 在 `.env.backup`（gitignore），额度用尽报 `apiKeyIsBlocked` 时 `Copy-Item .env.backup .env -Force` 再 `npm run key:check`
+- 续跑顺序：`npm run key:check` → `npm run crawl` → 有头浏览器补电话 → `clean:junk` → `export` → push（详见第 3 节）
 - **明天开新对话时，第一句直接说**：「先读 `D:\zhongjian\2GIS\HANDOVER.md`，然后按第 3 节继续」即可，不需要再口头解释背景。
 
 ---
@@ -20,7 +20,7 @@
 
 | 本地目录 | 当前分支 | 说明 |
 | --- | --- | --- |
-| `D:\zhongjian\2GIS` | `kazakhstan` | 主工作树；哈萨克斯坦 · 阿斯塔纳 |
+| `D:\zhongjian\2GIS` | `kazakhstan` | 主工作树；哈萨克斯坦 · 阿拉木图（原做过阿斯塔纳，导出保留） |
 | `D:\zhongjian\2GIS-uz` | `uzbekistan` | 独立 worktree；乌兹别克斯坦 · 塔什干；`node_modules` 是指向主目录的 junction |
 | `D:\zhongjian\2GIS-kg` | `kyrgyzstan` | 独立 worktree；吉尔吉斯斯坦 · 比什凯克（老骨架，只作存档；没有 node_modules，需要时再建 junction） |
 
@@ -30,11 +30,12 @@
 
 ---
 
-## 2. 现状数据（截至 2026-12-01）
+## 2. 现状数据（截至 2026-12-02）
 
 | 分支 / 城市 | 行数 | 门店数 | 有电话 | 导出文件 | 缺口 |
 | --- | --- | --- | --- | --- | --- |
-| `kazakhstan` / 阿斯塔纳 | 743 | 419 | **186 行** | `export/2gis-astana-places.csv` / `.xlsx` | `автошкола`（驾校）、`Honda`、`Guangwu` 没采 |
+| `kazakhstan` / 阿拉木图 | 1521 | 994 | **1401 行** | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx` | 4 家补全失败；Guangwu 0 命中 |
+| `kazakhstan` / 阿斯塔纳 | 862 | 534 | **186 行** | `export/阿斯塔纳-驾校、维修点、售后.csv` / `.xlsx` | 电话补齐全量未完成 |
 | `uzbekistan` / 塔什干 | 565 | 380 | 18 行 | `export/2gis-tashkent-places.csv` / `.xlsx` | 数据来自**网页版兜底**采集；电话只补了一小段 |
 | `kyrgyzstan` / 比什凯克 | 821 | — | 23 行 | `比什凯克-驾校、维修点、售后.xlsx`（旧工具产出） | 老流程，未跑新补全 |
 
