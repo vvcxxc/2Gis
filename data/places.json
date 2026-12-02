@@ -191,8 +191,8 @@
     "social": [
       "https://facebook.com/olamavto",
       "https://instagram.com/olamavto_uz",
-      "https://t.me/olamavto_uz",
       "https://instagram.com/jac_tashkent_olamavto",
+      "https://t.me/olamavto_uz",
       "https://www.facebook.com/tr?id=${window.fbqImageTrack.counterId}&ev=PageView&hash=${Math.random()}`):window.fbq("
     ],
     "categories": [
@@ -12683,8 +12683,11 @@
     "full_address": "Ташкент, Хиёбон, 19а（1 этаж）",
     "lat": 41.382277,
     "lon": 69.298054,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998917712424",
+      "+998901220008"
+    ],
+    "phone": "+998917712424",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -12692,6 +12695,7 @@
     "emails": [],
     "email": "",
     "social": [
+      "https://t.me/engine_avtosalon",
       "https://www.facebook.com/tr?id=${window.fbqImageTrack.counterId}&ev=PageView&hash=${Math.random()}`):window.fbq("
     ],
     "categories": [
@@ -15970,8 +15974,11 @@
     "full_address": "Ташкент, ",
     "lat": 41.333336,
     "lon": 69.419217,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998917712424",
+      "+998901220008"
+    ],
+    "phone": "+998917712424",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -15979,6 +15986,7 @@
     "emails": [],
     "email": "",
     "social": [
+      "https://t.me/engine_avtosalon",
       "https://www.facebook.com/tr?id=${window.fbqImageTrack.counterId}&ev=PageView&hash=${Math.random()}`):window.fbq("
     ],
     "categories": [
@@ -16278,8 +16286,10 @@
     "full_address": "Чирчик, ",
     "lat": 41.497154,
     "lon": 69.582239,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998901220008"
+    ],
+    "phone": "+998901220008",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -45071,7 +45081,9 @@
     "website": "",
     "emails": [],
     "email": "",
-    "social": [],
+    "social": [
+      "https://www.facebook.com/tr?id=${window.fbqImageTrack.counterId}&ev=PageView&hash=${Math.random()}`):window.fbq("
+    ],
     "categories": [
       "Легковой автосервис",
       "Компьютерная диагностика автомобилей",
@@ -45364,8 +45376,10 @@
     "full_address": "Чирчик, ",
     "lat": 41.497154,
     "lon": 69.582239,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998901220008"
+    ],
+    "phone": "+998901220008",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -57104,7 +57118,9 @@
     "website": "",
     "emails": [],
     "email": "",
-    "social": [],
+    "social": [
+      "https://www.facebook.com/tr?id=${window.fbqImageTrack.counterId}&ev=PageView&hash=${Math.random()}`):window.fbq("
+    ],
     "categories": [
       "Легковой автосервис",
       "Компьютерная диагностика автомобилей",
@@ -57477,10 +57493,14 @@
     "full_address": "Ташкент, улица Амира Темура, 47",
     "lat": 41.297497,
     "lon": 69.286449,
-    "phones": [],
-    "phone": "",
-    "whatsapps": [],
-    "whatsapp": "",
+    "phones": [
+      "+998901121414"
+    ],
+    "phone": "+998901121414",
+    "whatsapps": [
+      "+998901121414"
+    ],
+    "whatsapp": "+998901121414",
     "websites": [],
     "website": "",
     "emails": [
@@ -57948,8 +57968,10 @@
     "full_address": "Ташкент, Аральский 4-й проезд, 14а",
     "lat": 41.318811,
     "lon": 69.330858,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998974750880"
+    ],
+    "phone": "+998974750880",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -58074,8 +58096,11 @@
     "full_address": "Ташкент, Массив Буюк Ипак Йули, 31а",
     "lat": 41.313232,
     "lon": 69.292585,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998901121414",
+      "+998946400800"
+    ],
+    "phone": "+998901121414",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -58085,6 +58110,7 @@
     "social": [
       "https://instagram.com/oq_yol.avtomaktab",
       "https://t.me/Damalavtomaktab",
+      "https://t.me/ideal_avto_school",
       "https://www.facebook.com/tr?id=${window.fbqImageTrack.counterId}&ev=PageView&hash=${Math.random()}`):window.fbq("
     ],
     "categories": [
@@ -58436,8 +58462,7 @@
     "lon": 69.248275,
     "phones": [
       "+998704020000",
-      "+998700500505",
-      "+998953033300"
+      "+998700500505"
     ],
     "phone": "+998704020000",
     "whatsapps": [],
@@ -59019,8 +59044,7 @@
     "lon": 69.211069,
     "phones": [
       "+998712424373",
-      "+998917890209",
-      "+998953033300"
+      "+998917890209"
     ],
     "phone": "+998712424373",
     "whatsapps": [],
@@ -59197,8 +59221,10 @@
     "full_address": "Ташкент, Бешкурган 2-й квартал, 1/7",
     "lat": 41.363777,
     "lon": 69.202454,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998971465757"
+    ],
+    "phone": "+998971465757",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -59705,8 +59731,7 @@
     "lon": 69.147776,
     "phones": [
       "+998997962525",
-      "+998952002525",
-      "+998953033300"
+      "+998952002525"
     ],
     "phone": "+998997962525",
     "whatsapps": [],
@@ -60135,8 +60160,7 @@
     "lon": 69.220219,
     "phones": [
       "+998974348080",
-      "+998909382627",
-      "+998953033300"
+      "+998909382627"
     ],
     "phone": "+998974348080",
     "whatsapps": [],
@@ -60304,8 +60328,7 @@
     "lat": 41.293654,
     "lon": 69.212342,
     "phones": [
-      "+998977640066",
-      "+998953033300"
+      "+998977640066"
     ],
     "phone": "+998977640066",
     "whatsapps": [],
@@ -60348,10 +60371,9 @@
     "lat": 41.275656,
     "lon": 69.193791,
     "phones": [
-      "+998953033300",
       "+998933923300"
     ],
-    "phone": "+998953033300",
+    "phone": "+998933923300",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -60522,11 +60544,10 @@
     "lat": 41.26721,
     "lon": 69.152965,
     "phones": [
-      "+998953033300",
       "+998998798877",
       "+998973798877"
     ],
-    "phone": "+998953033300",
+    "phone": "+998998798877",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -60823,11 +60844,10 @@
     "lat": 41.274623,
     "lon": 69.203534,
     "phones": [
-      "+998953033300",
       "+998998836622",
       "+998971103300"
     ],
-    "phone": "+998953033300",
+    "phone": "+998998836622",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -63501,8 +63521,11 @@
     "full_address": "Ташкент, Келесское шоссе, 166（2 этаж）",
     "lat": 41.378474,
     "lon": 69.221292,
-    "phones": [],
-    "phone": "",
+    "phones": [
+      "+998901121414",
+      "+998946400800"
+    ],
+    "phone": "+998901121414",
     "whatsapps": [],
     "whatsapp": "",
     "websites": [],
@@ -63511,6 +63534,7 @@
     "email": "",
     "social": [
       "https://t.me/Damalavtomaktab",
+      "https://t.me/ideal_avto_school",
       "https://www.facebook.com/tr?id=${window.fbqImageTrack.counterId}&ev=PageView&hash=${Math.random()}`):window.fbq("
     ],
     "categories": [
