@@ -160,7 +160,7 @@ Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 4. 删除只含阿斯塔纳补采词的 `data/settings.json`，恢复默认 9 个搜索词。
 5. `npm run key:check` 确认新 Key 在 `region_id=67` 可用（автосалон 命中 434）。
 6. `$env:CRAWL_ENRICH='0'; npm run crawl` 全量采集。
-7. `$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; $env:CRAWL_ENRICH_EXPORT_EVERY='100'; npm run crawl` 有头浏览器补联系方式；每 100 家自动写一次 `data/places.json` 并刷新 Excel，中断也不丢进度。
+7. `$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; $env:CRAWL_ENRICH_EXPORT_EVERY='100'; $env:CRAWL_ENRICH_BATCH_SIZE='100'; npm run crawl` 有头浏览器补联系方式；每 100 家自动写一次 `data/places.json` 并刷新 Excel，跑完 100 家主动停一批，重跑命令继续下一批，中断不丢进度。
 8. `npm run clean:junk` → `npm run stats` → `npm run export`。
 
 > 备用 Key 存在 `.env.backup`（已被 `.gitignore` 忽略）。当前 `.env` 额度用尽报 `apiKeyIsBlocked` 时，把 `.env.backup` 的内容覆盖到 `.env` 再跑 `npm run key:check`。
