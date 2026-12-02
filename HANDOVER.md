@@ -1,6 +1,6 @@
 # 交接文档 · 2GIS 中亚三国（比什凯克 / 阿斯塔纳 / 塔什干）门店采集
 
-> 最后更新：2026-12-01
+> 最后更新：2026-12-02
 > **本文件所在分支：`uzbekistan`**（`kazakhstan` / `kyrgyzstan` 分支上内容相同，仅此行不同）
 > **新对话请从第 3 节「明天要做什么」开始读**，其余是背景与踩坑记录。
 
@@ -10,7 +10,7 @@
 
 - 仓库：https://github.com/vvcxxc/2Gis.git　（分支 = 国家：`kyrgyzstan` / `kazakhstan` / `uzbekistan`）
 - 工具：Node 脚本，采集 2GIS 门店（经销商 / 品牌售后 / 维修厂 / 驾校），页面展示 + 导出 CSV/Excel，数据存 `data/places.json`
-- **当前卡点**：Demo Key 被 2GIS 封（`apiKeyIsBlocked`，月 1000 次额度用尽）→ 用户在**申请新 Key**
+- **Key 状态**：当前 Key 采塔什干到 `Honda` 时被封，已按约定切换到 `.env.backup` 里的备用 Key；`.env.backup` 已被 `.gitignore` 忽略，报 `apiKeyIsBlocked` 时 `Copy-Item .env.backup .env -Force` 再 `npm run key:check`
 - 新 Key 到了之后：`npm run key:check` → `npm run crawl` → 补电话 → `clean:junk` → `export` → push（详见第 3 节）
 - **明天开新对话时，第一句直接说**：「先读 `D:\zhongjian\2GIS\HANDOVER.md`，然后按第 3 节继续」即可，不需要再口头解释背景。
 
@@ -34,8 +34,9 @@
 
 | 分支 / 城市 | 行数 | 门店数 | 有电话 | 导出文件 | 缺口 |
 | --- | --- | --- | --- | --- | --- |
-| `kazakhstan` / 阿斯塔纳 | 743 | 419 | **186 行** | `export/2gis-astana-places.csv` / `.xlsx` | `автошкола`（驾校）、`Honda`、`Guangwu` 没采 |
-| `uzbekistan` / 塔什干 | 565 | 380 | 18 行 | `export/2gis-tashkent-places.csv` / `.xlsx` | 数据来自**网页版兜底**采集；电话只补了一小段 |
+| `kazakhstan` / 阿拉木图 | 1521 | 994 | **1401 行** | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx` | 4 家补全失败；Guangwu 0 命中 |
+| `kazakhstan` / 阿斯塔纳 | 862 | 534 | **186 行** | `export/阿斯塔纳-驾校、维修点、售后.csv` / `.xlsx` | 电话补齐全量未完成 |
+| `uzbekistan` / 塔什干 | 1494 | 993 | **1382 行** | `export/塔什干-驾校、维修点、售后.csv` / `.xlsx` | 12 家补全失败；Guangwu 0 命中 |
 | `kyrgyzstan` / 比什凯克 | 821 | — | 23 行 | `比什凯克-驾校、维修点、售后.xlsx`（旧工具产出） | 老流程，未跑新补全 |
 
 - 各查询词条数（`npm run stats` 随时可看）：

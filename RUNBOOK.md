@@ -1,22 +1,45 @@
 # 续跑手册（换新 2GIS Key 之后）
 
-> 目标：把 **乌兹别克斯坦 · 塔什干** 的数据换成/补齐为「官方 API 采集 + 电话补全」的完整版本。
+> 当前状态：**乌兹别克斯坦 · 塔什干** 已完成官方 API 重采、有头浏览器联系方式补全、清洗和导出。
 > 采集、补全、清洗、导出全部**可断点续跑**，重复执行不会重复劳动。
 
 ---
 
-## 0. 现在的进度（2026-12-01）
+## 0. 当前进度（2026-12-02）
 
 | 项 | 数值 |
 | --- | --- |
-| 数据 | `data/places.json`：**565 行 / 380 家门店** |
-| 采集方式 | **网页版兜底**（`crawlers/2gis-web.mjs`，真实浏览器翻搜索结果页）——因为 Demo Key 被封 |
-| 电话 | **18 行有电话**（补全只跑了一小段就中断，剩余可续跑） |
-| 导出 | `export/2gis-tashkent-places.csv` / `.xlsx` |
-| 各查询词 | 经销商 95 / 官方经销商 94 / 品牌售后 13 / 维修点 94 / 维修厂 93 / 驾校 96 / GAC 28 / Honda 52 / Guangwu 0 |
-| 说明 | `Guangwu`（广物）在塔什干确实没有结果，不是没采到 |
+| 数据 | `data/places.json`：**1494 行 / 993 家门店** |
+| 采集方式 | **官方 API 全量重采**（替换原网页版 565 行数据） |
+| 电话 | **1382 行有电话** / WhatsApp **21 行** / 网站邮箱 **17 行** |
+| 补全 | 有头 Edge 补 993 家，成功 981 / 失败 12 |
+| 清洗 | 剔除 3543 个平台号/占位号，改动 1274 行 |
+| 导出 | `export/塔什干-驾校、维修点、售后.csv` / `.xlsx`（5 表 / 17 列） |
+| 各查询词 | 经销商 375 / 官方经销商 232 / 品牌售后 13 / 维修点 380 / 维修厂 240 / 驾校 174 / GAC 28 / Honda 52 / Guangwu 0 |
 
-**为什么用网页版**：Demo Key 中途被 2GIS 封禁（`apiKeyIsBlocked`，月请求额度 1000 次用尽），官方 API 调不动。
+### 操作记录
+
+```powershell
+# 1) 备份旧网页版数据
+Copy-Item data\places.json data\history\places.tashkent.web.backup.20261202-104325.json
+
+# 2) 原 Key 采到 Honda 时返回 apiKeyIsBlocked → 切备用 Key
+Copy-Item .env.backup .env -Force
+npm run key:check
+
+# 3) 官方 API 全量采集（跳过 fetch 补全）
+$env:CRAWL_ENRICH='0'; npm run crawl
+
+# 4) 有头浏览器补联系方式
+$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; $env:CRAWL_ENRICH_DELAY_MS='500'; npm run crawl
+
+# 5) 清洗 + 统计 + 导出
+npm run clean:junk
+npm run stats
+npm run export
+```
+
+> `Guangwu` 在塔什干确实 0 结果。备用 Key 在 `.env.backup`（gitignore），当前 Key 报 `apiKeyIsBlocked` 时按上面第 2 步切换。
 
 ---
 
@@ -91,7 +114,7 @@ npm run crawl
 ```powershell
 npm run clean:junk   # 去掉 2GIS 客服邮箱、平台号（同一号码出现在 ≥10 家门店）
 npm run stats        # 行数 / 门店数 / 电话覆盖 / 各查询词条数
-npm run export       # 写 export/2gis-tashkent-places.csv + .xlsx
+npm run export       # 写 export/塔什干-驾校、维修点、售后.csv + .xlsx
 ```
 
 Excel 分 5 个表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。

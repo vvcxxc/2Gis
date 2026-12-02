@@ -59,7 +59,7 @@ npm run crawl:web      # 网页版兜底（不需要 Key，真实浏览器翻搜
 # 3. 看进度 / 清洗 / 导出
 npm run stats          # 行数、门店数、电话覆盖、各查询词条数
 npm run clean:junk     # 去掉 2GIS 客服邮箱、平台号
-npm run export         # export/2gis-tashkent-places.csv / .xlsx
+npm run export         # export/塔什干-驾校、维修点、售后.csv / .xlsx
 
 # 4. 检查 Key 是否还能用
 npm run key:check
@@ -151,23 +151,33 @@ npm run crawl:web
 
 ## 导出字段
 
-名称、国家、城市、区县、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间。
+名称、城市、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间（17 列，对齐比什凯克参考文件）。
 
 Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 
-## 本次采集情况（塔什干，2026-12-01）
+## 本次采集情况（塔什干，2026-12-02）
 
 | 项 | 值 |
 | --- | --- |
-| 数据量 | **565 行 / 380 家门店**（`data/places.json`） |
-| 采集方式 | **网页版兜底**（Demo Key 被封，走 `npm run crawl:web`） |
-| 电话 | **18 行有电话**（补全只跑了一小段就中断，其余可续跑） |
-| 清洗 | 已剔除 2GIS 客服邮箱 + 平台号 `+998712021312`（16 家重复） |
-| 导出 | `export/2gis-tashkent-places.csv` / `.xlsx` |
-| 各查询词 | 经销商 95 / 官方经销商 94 / 品牌售后 13 / 维修点 94 / 维修厂 93 / 驾校 96 / GAC 28 / Honda 52 / Guangwu 0 |
+| 城市配置 | `region_id=208` / `2gis.uz/tashkent` / `ru_UZ` / `+998` |
+| 数据量 | **1494 行 / 993 家门店**（`data/places.json`），已用官方 API 全量重采替换旧网页版数据 |
+| 电话 | **1382 行有电话**，WhatsApp **21 行**，网站/邮箱 **17 行** |
+| 补全 | 有头 Edge 浏览器补 993 家，成功 981 / 失败 12 |
+| 清洗 | `npm run clean:junk` 剔除 3543 个平台号/占位号，改动 1274 行 |
+| 导出 | `export/塔什干-驾校、维修点、售后.csv` / `.xlsx`（5 个分表，17 列） |
+| 各查询词 | 经销商 375 / 官方经销商 232 / 品牌售后 13 / 维修点 380 / 维修厂 240 / 驾校 174 / GAC 28 / Honda 52 / Guangwu 0 |
 
-> `Guangwu`（广物）在塔什干确实没有结果，不是漏采。
-> 明天拿到新 Key 后按 [RUNBOOK.md](RUNBOOK.md) 第 2~4 步：`npm run crawl` 用官方 API 重采 → 补全电话 → 清洗导出。
+### 这次具体怎么做的
+
+1. 从 `kazakhstan` 分支切到 `uzbekistan`，同步 17 列导出、中文导出文件名和页面文案。
+2. 备份旧网页版数据到 `data/history/places.tashkent.web.backup.20261202-104325.json`。
+3. 当前 Key 采到 `Honda` 时返回 `apiKeyIsBlocked`，按约定切换到 `.env.backup` 的备用 Key。
+4. `npm run key:check` 确认备用 Key 可用（автосалон 命中 852）。
+5. `$env:CRAWL_ENRICH='0'; npm run crawl` 用官方 API 全量重采 9 个词。
+6. `$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; npm run crawl` 有头浏览器补联系方式。
+7. `npm run clean:junk` → `npm run stats` → `npm run export`。
+
+> `Guangwu`（广物）在塔什干确实没有结果，不是漏采。备份 Key 在 `.env.backup`（gitignore），当前 Key 报 `apiKeyIsBlocked` 时 `Copy-Item .env.backup .env -Force`。
 
 ## 注意事项 / 坑点
 

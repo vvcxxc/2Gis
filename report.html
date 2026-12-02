@@ -167,7 +167,7 @@
     <el-form-item label="语言 locale">
       <el-select v-model="settings.locale" style="width:160px">
         <el-option label="俄语 (ru_UZ)" value="ru_UZ"></el-option>
-        <el-option label="乌兹别克语 (uz_UZ)" value="uz_UZ"></el-option>
+        <el-option label="哈萨克语 (kk_KZ)" value="kk_KZ"></el-option>
         <el-option label="俄语 (ru_RU)" value="ru_RU"></el-option>
       </el-select>
     </el-form-item>
@@ -420,7 +420,7 @@
         if (!this.places.length) { this.toast('暂无数据可导出'); return }
         const a = document.createElement('a')
         a.href = '/api/export-csv'
-        a.download = '2gis-places.csv'
+        a.download = '塔什干-驾校、维修点、售后.csv'
         document.body.appendChild(a)
         a.click()
         a.remove()
@@ -429,7 +429,7 @@
         if (!this.places.length) { this.toast('暂无数据可导出'); return }
         const a = document.createElement('a')
         a.href = '/api/export-excel'
-        a.download = '2gis-places.xlsx'
+        a.download = '塔什干-驾校、维修点、售后.xlsx'
         document.body.appendChild(a)
         a.click()
         a.remove()
