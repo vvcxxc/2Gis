@@ -174,7 +174,7 @@ Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 3. 当前 Key 采到 `Honda` 时返回 `apiKeyIsBlocked`，按约定切换到 `.env.backup` 的备用 Key。
 4. `npm run key:check` 确认备用 Key 可用（автосалон 命中 852）。
 5. `$env:CRAWL_ENRICH='0'; npm run crawl` 用官方 API 全量重采 9 个词。
-6. `$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; npm run crawl` 有头浏览器补联系方式。
+6. `$env:CRAWL_ENRICH_ONLY='1'; $env:CRAWL_ENRICH_BROWSER='1'; $env:CRAWL_ENRICH_EXPORT_EVERY='100'; npm run crawl` 有头浏览器补联系方式；每 100 家自动写一次 `data/places.json` 并刷新 Excel，中断也不丢进度。
 7. `npm run clean:junk` → `npm run stats` → `npm run export`。
 
 > `Guangwu`（广物）在塔什干确实没有结果，不是漏采。备份 Key 在 `.env.backup`（gitignore），当前 Key 报 `apiKeyIsBlocked` 时 `Copy-Item .env.backup .env -Force`。

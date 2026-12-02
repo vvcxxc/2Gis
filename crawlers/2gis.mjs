@@ -11,9 +11,15 @@
  *  - 超过 50 条时用「点位 + 半径」按坐标切片补全（去重合并）
  *  - 该 Key 不返回电话（contact_groups 被静默忽略，2.0 接口 403），字段已预留
  */
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { readSettings, clearQueryPlaces, appendQueryPlaces, readPlaces, writePlaces } from '../lib/store.mjs'
 import { collectContactsFromGroups, extractContacts, setPhoneFormat } from '../lib/contacts.mjs'
+import { writeExportFiles } from '../lib/export.mjs'
 import { CITY } from '../lib/city.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const EXPORT_DIR = path.join(ROOT, 'export')
 
 setPhoneFormat(CITY.dial, CITY.nsn, CITY.trunk)
 
@@ -398,6 +404,14 @@ async function enrichContacts() {
   }
 }
 
+function exportProgress(places) {
+  return writeExportFiles(
+    EXPORT_DIR,
+    places,
+    `${CITY.city_cn}-驾校、维修点、售后`,
+  )
+}
+
 async function enrichContactsBrowserMode() {
   let mod
   try {
@@ -417,6 +431,17 @@ async function enrichContactsBrowserMode() {
   const { done, fail } = await mod.enrichContactsBrowser(reps, {
     log: (m) => console.log(m),
     save: () => writePlaces(places),
+    onUpdate: (rep, contacts) => {
+      const rows = groups.get(rep.id) || [rep]
+      applyContacts(rows, {
+        phones: contacts.phones || [],
+        whatsapps: contacts.whatsapps || [],
+        websites: contacts.websites || [],
+        emails: contacts.emails || [],
+        social: contacts.social || [],
+      })
+    },
+    export: () => exportProgress(places),
   })
   for (const rows of groups.values()) {
     const rep = rows[0]
