@@ -12,8 +12,8 @@
 | --- | --- |
 | 城市配置 | `region_id=67` / `2gis.kz/almaty` / `ru_KZ` / `+7` |
 | 数据 | `data/places.json`：**1521 行 / 994 家门店** |
-| 电话 | **1401 行有电话** / WhatsApp **1334 行** / 网站邮箱 **349 行** |
-| 导出 | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx`（5 表 / 17 列） |
+| 电话 | **1401 行有电话** / WhatsApp **1334 行** / 网站邮箱 **349 行**；Telegram **119 行** / Facebook **155 行** / Instagram **1090 行** |
+| 导出 | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx`（5 表 / 20 列，含 Telegram/Facebook/Instagram） |
 | 补全 | 有头 Edge 补 994 家，成功 990 / 失败 4 |
 | 清洗 | 剔除 1378 个平台号/占位号 |
 

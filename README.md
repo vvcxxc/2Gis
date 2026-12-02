@@ -135,7 +135,7 @@ npm run crawl
 
 ## 导出字段
 
-名称、城市、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间（17 列，对齐比什凯克参考文件）。
+名称、城市、地址、电话、WhatsApp、网站、邮箱、Telegram、Facebook、Instagram、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间（20 列，在比什凯克参考文件 17 列基础上新增 Telegram/Facebook/Instagram）。
 
 Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 
@@ -146,10 +146,10 @@ Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 | 城市配置 | `region_id=67` / `2gis.kz/almaty` / `ru_KZ` / `+7` |
 | 数据量 | **1521 行 / 994 家门店**（`data/places.json`） |
 | 搜索词 | 经销商 251 / 官方经销商 159 / 品牌售后 23 / 维修点 452 / 维修厂 357 / 驾校 151 / GAC 95 / Honda 33 / Guangwu 0 |
-| 电话 | **1401 行有电话**，WhatsApp **1334 行**，网站/邮箱 **349 行** |
+| 电话 | **1401 行有电话**，WhatsApp **1334 行**，网站/邮箱 **349 行**；Telegram **119 行** / Facebook **155 行** / Instagram **1090 行** |
 | 补全 | 有头 Edge 浏览器补 994 家，成功 990 / 失败 4 |
 | 清洗 | `npm run clean:junk` 剔除 1378 个平台号/占位号，改动 869 行 |
-| 导出 | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx`（5 个分表，17 列） |
+| 导出 | `export/阿拉木图-驾校、维修点、售后.csv` / `.xlsx`（5 个分表，20 列，含 Telegram/Facebook/Instagram） |
 | 备份 | 切换城市前的阿斯塔纳 `places.json` 已备份到 `data/history/places.astana.backup.20261202-091524.json`（该目录 gitignore） |
 
 ### 这次具体怎么做的
