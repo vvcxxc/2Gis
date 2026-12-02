@@ -151,7 +151,7 @@ npm run crawl:web
 
 ## 导出字段
 
-名称、城市、地址、电话、WhatsApp、网站、邮箱、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间（17 列，对齐比什凯克参考文件）。
+名称、城市、地址、电话、WhatsApp、网站、邮箱、Telegram、Facebook、Instagram、分类、服务类型、是否品牌授权、评分、评论数、经度、纬度、来源查询、2GIS链接、采集时间（20 列；在比什凯克参考文件基础上补了三个常用社交列）。
 
 Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 
@@ -161,15 +161,15 @@ Excel 分表：全部 / 驾校 / 维修点 / 品牌售后 / 其他。
 | --- | --- |
 | 城市配置 | `region_id=208` / `2gis.uz/tashkent` / `ru_UZ` / `+998` |
 | 数据量 | **1494 行 / 993 家门店**（`data/places.json`），已用官方 API 全量重采替换旧网页版数据 |
-| 电话 | **1382 行有电话**，WhatsApp **21 行**，网站/邮箱 **17 行** |
+| 电话 | **1391 行有电话**，WhatsApp **22 行**，网站/邮箱 **17 行**；Telegram **1067 行** / Facebook **190 行** / Instagram **762 行** |
 | 补全 | 有头 Edge 浏览器补 993 家，成功 981 / 失败 12 |
 | 清洗 | `npm run clean:junk` 剔除 3543 个平台号/占位号，改动 1274 行 |
-| 导出 | `export/塔什干-驾校、维修点、售后.csv` / `.xlsx`（5 个分表，17 列） |
+| 导出 | `export/塔什干-驾校、维修点、售后.csv` / `.xlsx`（5 个分表，20 列，含 Telegram/Facebook/Instagram） |
 | 各查询词 | 经销商 375 / 官方经销商 232 / 品牌售后 13 / 维修点 380 / 维修厂 240 / 驾校 174 / GAC 28 / Honda 52 / Guangwu 0 |
 
 ### 这次具体怎么做的
 
-1. 从 `kazakhstan` 分支切到 `uzbekistan`，同步 17 列导出、中文导出文件名和页面文案。
+1. 从 `kazakhstan` 分支切到 `uzbekistan`，同步 20 列（含 Telegram/Facebook/Instagram）导出、中文导出文件名和页面文案。
 2. 备份旧网页版数据到 `data/history/places.tashkent.web.backup.20261202-104325.json`。
 3. 当前 Key 采到 `Honda` 时返回 `apiKeyIsBlocked`，按约定切换到 `.env.backup` 的备用 Key。
 4. `npm run key:check` 确认备用 Key 可用（автосалон 命中 852）。
